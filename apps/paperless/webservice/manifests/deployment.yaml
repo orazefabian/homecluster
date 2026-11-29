@@ -50,6 +50,13 @@ spec:
             secretKeyRef:
               name: paperless-secret
               key: PAPERLESS_URL
+        # Since 3.5.0 Paperless only accepts the PAPERLESS_URL host (plus
+        # localhost) once PAPERLESS_URL is set; before, it accepted any Host.
+        # List every name it is actually reached by, or those get HTTP 400:
+        # the second ingress host, the in-cluster Service (Homepage widget)
+        # and the direct LoadBalancer IP (paperless-service-ext-ip).
+        - name: PAPERLESS_ALLOWED_HOSTS
+          value: "paperless.halo.fabseit.net,paperless.fabseit.net,paperless-service.halo.svc.cluster.local,192.168.8.32"
         
         # Storage Configuration
         volumeMounts:
