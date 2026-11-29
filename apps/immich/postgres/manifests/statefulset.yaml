@@ -18,7 +18,13 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+          # Postgres 18 + VectorChord 1.1.1 + pgvector 0.8.7 (Immich v3 range:
+          # PG >=14 <20, vchord >=0.3 <2.0, pgvector >=0.7 <0.9). pgvecto.rs
+          # (`pgvectors`) was dropped in Immich v3. Major upgrades need a
+          # dump/restore into a new PGDATA, never just a tag bump (procedure:
+          # apps/dober-dan/README.md); Immich's `-upgrade` image variants do
+          # pg_upgrade in place but were not used here.
+          image: ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.7@sha256:f7388adc1e3414800a71506528917f4f5615249f5fe7a872b1e1431e01b72ad7
           ports:
             - containerPort: 5432
           resources:
@@ -40,8 +46,12 @@ spec:
               value: immich
             - name: POSTGRES_INITDB_ARGS
               value: "--data-checksums"
+            # One directory per major: 18 was restored from a 14 dump into a
+            # fresh pg18/ on 2026-11-29; the old cluster stays in pgdata/
+            # until deleted by hand. Must be set explicitly from 18 on (the
+            # image's default moved outside this mount).
             - name: PGDATA
-              value: /var/lib/postgresql/data/pgdata
+              value: /var/lib/postgresql/data/pg18
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: postgres-data
