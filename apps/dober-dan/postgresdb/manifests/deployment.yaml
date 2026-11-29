@@ -17,7 +17,10 @@ spec:
     spec:
       containers:
         - name: postgres-dober-dan
-          image: postgres:17-alpine
+          # Exact version on purpose: floating tags never reach the nodes with
+          # IfNotPresent. Major upgrades need a dump/restore into a new PGDATA
+          # (see ../../README.md), never just a tag bump.
+          image: postgres:18.7-alpine
           ports:
             - name: postgres
               containerPort: 5432
@@ -34,8 +37,13 @@ spec:
           env:
             # The mount point is the volume root, which Longhorn gives us with
             # a lost+found in it; initdb refuses a non-empty directory.
+            # One directory per major: 18 was restored from a 17 dump into a
+            # fresh pg18/ (2026-11-29); the old cluster stays in pgdata/ until
+            # it is deleted by hand. Must be set explicitly from 18 on: the
+            # image's default moved to /var/lib/postgresql/18/docker, outside
+            # this mount.
             - name: PGDATA
-              value: /var/lib/postgresql/data/pgdata
+              value: /var/lib/postgresql/data/pg18
           volumeMounts:
             - name: pg-data
               mountPath: /var/lib/postgresql/data
