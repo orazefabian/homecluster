@@ -234,11 +234,17 @@ kube-prometheus-stack:
         cpu: 200m
         memory: 256Mi
 
-    # Disable admission webhook patch jobs to prevent ArgoCD sync issues
-    # The webhooks work fine without the patch jobs when using ServerSideApply
+    # Webhook TLS via cert-manager instead of the chart's patch jobs (Helm hooks,
+    # which don't fit ArgoCD). cert-manager issues the serving cert into
+    # secret monitoring-helm-kube-prome-admission and its cainjector fills the
+    # webhooks' caBundle. Without one of the two the caBundle stays empty and
+    # every PrometheusRule/AlertmanagerConfig change fails with
+    # "x509: certificate signed by unknown authority".
     admissionWebhooks:
       patch:
         enabled: false
+      certManager:
+        enabled: true
 
   # Disable components not needed for lightweight setup
   kubeApiServer:
