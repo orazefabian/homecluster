@@ -6,7 +6,7 @@ Slovene learning app for two people. Source and images:
 | Component | Image | Notes |
 |-----------|-------|-------|
 | `webservice` | `ghcr.io/orazefabian/lang-learn-app/app` | Next.js. Runs migrations at boot and the weekly digest in-process. |
-| `postgresdb` | `postgres:17-alpine` | Her whole learning history. |
+| `postgresdb` | `postgres:18.7-alpine` | Her whole learning history. Major upgrades: see below. |
 | `piper` | `ghcr.io/orazefabian/lang-learn-app/piper` | Slovene TTS. Voice baked into the image. |
 | `whisper` | `ghcr.io/orazefabian/lang-learn-app/whisper` | Slovene ASR. Model downloaded to a PVC on first start. |
 
@@ -96,3 +96,34 @@ tag. There is no separate migration step.
   all three backup schedules. The media volume holds recordings of family
   voices, which is the only part of this that cannot be regenerated. The
   Whisper model PVC is deliberately not backed up — it is a download.
+
+## Postgres major upgrade
+
+A tag bump across a major (e.g. 18 → 19) does not work: the new server refuses
+the old data directory. Renovate's major PR is the reminder, not the change.
+Done 17 → 18 on 2026-11-29 this way:
+
+1. Block ArgoCD auto-sync for this app only: a `deny` sync window on the
+   `default` AppProject with `applications: [dober-dan]`, `manualSync: true`.
+   (Editing the Application's syncPolicy does not stick; the ApplicationSet
+   rewrites it.)
+2. Scale `dober-dan` to 0 first (it runs migrations at boot, so it must not
+   start against an empty new cluster), then `postgres-dober-dan` to 0.
+3. Longhorn snapshot + backup of `pg-dober-dan-data`. Record row counts per
+   table.
+4. Start the old Postgres alone, `pg_dumpall --clean --if-exists` to a file on
+   the volume (next to the data dir), copy it off the pod and compare sha256.
+5. Point the Deployment at the new image and a **new** `PGDATA`
+   (`.../data/pg<major>`); the entrypoint initdbs it empty. The old directory
+   stays untouched for rollback.
+6. `kubectl cp` the dump in (not `exec -i` with stdin redirection: that
+   silently produced a 0-byte file) and `psql -d postgres -f dump.sql`. The
+   only expected errors are `role "slo" already exists` and `current user
+   cannot be dropped`. Compare row counts.
+7. Remove the sync window, sync, check the app.
+8. After a few days: delete the old data directory, the dump file and the
+   snapshot.
+
+Rollback before step 8: revert the image/PGDATA change. The old cluster is
+still in its directory.
+
