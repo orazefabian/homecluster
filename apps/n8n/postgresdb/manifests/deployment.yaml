@@ -17,7 +17,10 @@ spec:
     spec:
       containers:
         - name: postgres-n8n
-          image: postgres:15-alpine
+          # Exact version on purpose: floating tags never reach the nodes with
+          # IfNotPresent. Major upgrades need a dump/restore into a new data
+          # directory, never just a tag bump (procedure: apps/dober-dan/README.md).
+          image: postgres:18.7-alpine
           resources:
             requests:
               memory: "256Mi"
@@ -28,10 +31,18 @@ spec:
           envFrom:
           - secretRef:
               name: n8n-db-secret
+          env:
+            # Must be set explicitly from 18 on: the image's default moved to
+            # /var/lib/postgresql/18/docker, outside this mount.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pg18
           volumeMounts:
             - name: pg-data
               mountPath: /var/lib/postgresql/data
-              subPath: n8n
+              # One subPath per major. 15 lived directly in `n8n/` (PGDATA was
+              # the mount root); 18 was restored from a 15 dump into
+              # `n8n-pg18/` on 2026-11-29. `n8n/` stays until deleted by hand.
+              subPath: n8n-pg18
       volumes:
         - name: pg-data
           persistentVolumeClaim:
