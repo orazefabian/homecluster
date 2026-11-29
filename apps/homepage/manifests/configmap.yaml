@@ -258,9 +258,9 @@ data:
             # In-cluster Service, not the ingress. Going through the public
             # hostname made this tile flap with `queryAaaa ENODATA`: the name has
             # no AAAA record, and Homepage's proxy treats the empty IPv6 answer
-            # as fatal instead of falling back to the A record. Verified that
-            # paperless-ngx accepts this Host header - its ALLOWED_HOSTS is not
-            # restricted to PAPERLESS_URL.
+            # as fatal instead of falling back to the A record. This Host header
+            # must stay in paperless' PAPERLESS_ALLOWED_HOSTS (apps/paperless/
+            # webservice/manifests/deployment.yaml), or the widget gets HTTP 400.
             widget:
               type: paperlessngx
               url: http://paperless-service.halo.svc.cluster.local:8000
