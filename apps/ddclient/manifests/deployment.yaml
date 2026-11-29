@@ -23,7 +23,7 @@ spec:
       # into an emptyDir at /config. It is copied rather than mounted because the
       # image's init runs `lsiown -R /config` and `chmod 600 /config/*`, which
       # fail on a read-only Secret mount. Nothing in /config needs to persist
-      # (the cache lives in /run), so the old ddclient-config PVC is unused.
+      # (the cache lives in /run), so no PVC is needed.
       initContainers:
       - name: config-from-secret
         image: busybox:1.38-musl
