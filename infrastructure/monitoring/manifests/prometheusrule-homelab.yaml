@@ -295,3 +295,50 @@ spec:
           annotations:
             summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }}"
             description: HTTPS for these hosts breaks when it expires. Fix renewal now.
+
+    # ---------------------------------------------------------------- secrets
+    # External Secrets Operator + the bw serve bridge (infrastructure/
+    # external-secrets/). A broken bridge fails silently: CreateOrMerge keeps
+    # the existing Secrets, so apps keep running and only new/rotated values
+    # stall. ESO metrics carry the object's namespace as exported_namespace
+    # (namespace is the scrape target's). max by drops the pod label, so a
+    # controller restart doesn't duplicate alerts. A bridge restart flips the
+    # stores to not-Ready for ~1-2 min, hence for: 15m.
+    # CreatedOnce ExternalSecrets (oauth2-proxy cookie) export no series after
+    # a controller restart; that's fine, they never sync again anyway.
+    - name: homelab.secrets
+      rules:
+        - alert: SecretStoreNotReady
+          expr: max by (name) (clustersecretstore_status_condition{condition="Ready", status="False"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ClusterSecretStore {{ $labels.name }} is not ready - ESO can't read Vaultwarden"
+            description: >-
+              Usually the bw serve bridge: `kubectl -n external-secrets logs deploy/bitwarden-cli`
+              (locked / login failed / Vaultwarden unreachable). Existing Secrets keep working;
+              new or rotated ones don't arrive until it's fixed.
+        - alert: ExternalSecretNotSynced
+          expr: max by (exported_namespace, name) (externalsecret_status_condition{condition="Ready", status="False"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ExternalSecret {{ $labels.exported_namespace }}/{{ $labels.name }} fails to sync"
+            description: >-
+              `kubectl -n {{ $labels.exported_namespace }} describe externalsecret {{ $labels.name }}`.
+              Typical: wrong item ID, field renamed/missing in Vaultwarden, or the item is not in the
+              homecluster collection. If many fire at once, see SecretStoreNotReady.
+        - alert: ExternalSecretsControllerDown
+          # TargetDown only covers a failing scrape; this also catches the
+          # controller being gone entirely (no target at all).
+          expr: absent(up{job="external-secrets-helm-metrics"} == 1)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "External Secrets Operator controller is not running"
+            description: >-
+              No Secret is synced from Vaultwarden. `kubectl -n external-secrets get pods`;
+              check the external-secrets-helm ArgoCD app.

@@ -64,7 +64,7 @@ Alerts go to the homelab Discord channel, and only for things that need action. 
 
 | Piece | Where |
 |---|---|
-| Homelab rules (disks, Longhorn, backups, OOM, nodes, certs) | `manifests/prometheusrule-homelab.yaml` |
+| Homelab rules (disks, Longhorn, backups, OOM, nodes, certs, External Secrets) | `manifests/prometheusrule-homelab.yaml` |
 | Default-rule tuning (disabled rules, `TargetDown` 30m) | `values.yaml` → `defaultRules.disabled`, `customRules` |
 | Routing, receivers, inhibit rules | `manifests/alertmanager-config.yaml` (global `AlertmanagerConfig`) |
 | Discord message template | ConfigMap `alertmanager-templates` (same file) |
@@ -76,6 +76,7 @@ Routing:
 - `info`/`none`: dropped.
 - `Watchdog`: pings healthchecks.io every 5 min (dead-man's switch). healthchecks.io notifies by email and Discord when the pings stop, which means the cluster, Alertmanager or the internet is down.
 - While `HomelabNodeDown` fires, its follow-up symptoms (TargetDown, degraded volumes, replica mismatches, ...) are muted.
+- While `SecretStoreNotReady` or `ExternalSecretsControllerDown` fires, the per-Secret `ExternalSecretNotSynced` alerts are muted.
 
 Why it is built this way:
 - **AlertmanagerConfig instead of `alertmanager.config`.** Alertmanager 0.27 (chart 67.11) rejects Discord `webhook_url_file`, and the webhook URL must not be in git. The operator inlines it from the Secret instead.

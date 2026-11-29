@@ -68,6 +68,10 @@ spec:
         - name: alertname
           matchType: "=~"
           value: "TargetDown|LonghornVolumeDegraded|LonghornNodeNotReady|KubePodNotReady|KubeDeploymentReplicasMismatch|KubeStatefulSetReplicasMismatch|KubeDaemonSetRolloutStuck|KubeNodeNotReady|KubeNodeUnreachable"
+    # A dead bw serve bridge / ESO controller makes every ExternalSecret fail:
+    # report the cause once, not one message per Secret.
+    - sourceMatch: [{ name: alertname, matchType: "=~", value: "SecretStoreNotReady|ExternalSecretsControllerDown" }]
+      targetMatch: [{ name: alertname, matchType: "=", value: ExternalSecretNotSynced }]
 
   receivers:
     - name: "null"
