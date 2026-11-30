@@ -3,7 +3,7 @@
 # Claude Code itself is NOT baked in: the entrypoint installs it onto the auth
 # PVC on first start, so it self-updates without image rebuilds. Package
 # caches go to /work (the session's emptyDir), not the small auth PVC.
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 
 ARG KUBECTL_VERSION=v1.31.5
 
