@@ -24,7 +24,7 @@ spec:
           # dump/restore into a new PGDATA, never just a tag bump (procedure:
           # apps/dober-dan/README.md); Immich's `-upgrade` image variants do
           # pg_upgrade in place but were not used here.
-          image: ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.7@sha256:f7388adc1e3414800a71506528917f4f5615249f5fe7a872b1e1431e01b72ad7
+          image: ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.7@sha256:4925961ecf803aac98291f48ce127bbfd9710fbaaedf8520be8edbc14cdefc1d
           ports:
             - containerPort: 5432
           resources:
