@@ -112,7 +112,7 @@ All in namespace `halo`.
 
 | App | Ingress | Notes |
 |-----|---------|-------|
-| Home Assistant | `homeassistant.halo.fabseit.net`, `homeassistant.fabseit.net` | Also direct on `192.168.8.36:8123`. Pinned to node with label `homeassistant=true` — needs ConBee II Zigbee stick at `/dev/ttyACM0`. Co-located Postgres 15. |
+| Home Assistant | `homeassistant.halo.fabseit.net`, `homeassistant.fabseit.net` | Also direct on `192.168.8.36:8123`. Runs on halo-1/halo-2 (storage affinity). The ConBee II stick (`/dev/ttyACM0` on the node labelled `homeassistant=true`) is served over TCP by the `zigbee-bridge` pod (socat, pinned to that node, NetworkPolicy: HA only); ZHA uses `socket://zigbee-bridge.halo.svc.cluster.local:20108`. Co-located Postgres 15. |
 | Pi-hole | `pihole.halo.fabseit.net` | DNS at `192.168.8.53`. Two PVCs: `pihole-config` (6 Gi) and `pihole-dnsmasq` (1 Gi). |
 | Immich | `immich.halo.fabseit.net` | Photo management. Separate Postgres + Redis deployments. |
 | Paperless-ngx | `paperless.halo.fabseit.net` | Document management. Separate Postgres + Redis deployments. |
@@ -162,7 +162,7 @@ All in namespace `halo`.
 ## Notable Design Decisions
 
 - **Recreate strategy everywhere**: Forced by RWO Longhorn PVCs. Expect a brief downtime on redeploy.
-- **Home Assistant node affinity**: The ConBee II Zigbee USB is physically attached to one specific node. HA will not start on any other node.
+- **Zigbee over TCP**: The ConBee II USB stick is physically attached to one node (label `homeassistant=true`). Only the tiny `zigbee-bridge` pod (`apps/homeassistant/manifests/zigbee-bridge.yaml`) is pinned there; HA itself can move. The bridge serves one client at a time and has no TCP probes, since a probe would take the stick away from ZHA. Zigbee still goes down when that node is down.
 - **FritzBox as DNS relay (not direct Pi-hole)**: Allows transparent fallback to public DNS if Pi-hole is unreachable, without requiring clients to be reconfigured. Rebind protection exception for `fabseit.net` is required.
 - **Headscale `override_local_dns: true`**: With `false`, split DNS rules are silently ignored on most client OSes. The global `9.9.9.9` fallback ensures public DNS still works when away from home.
 - **Two VPN options**: WireGuard (full tunnel, routes DNS to Pi-hole via DNAT) and Headscale/Tailscale (overlay, uses split DNS + subnet routing). WireGuard is the simpler/more reliable option for full tunnel access; Headscale is preferred for selective routing.

@@ -58,10 +58,8 @@ spec:
         volumeMounts:
         - mountPath: /config # Persistent storage for configuration files
           name: config-storage
-        - mountPath: /dev/ttyUSB0 # USB device path for ConBee II
-          name: zigbee-device
-        securityContext:
-          privileged: true # Required for hardware access
+        # No USB device here: ZHA reaches the ConBee II over TCP via the
+        # zigbee-bridge pod (zigbee-bridge.yaml), so HA can run on any node.
       volumes:
       - name: config-storage
         persistentVolumeClaim:
@@ -69,25 +67,16 @@ spec:
       - name: data-storage
         persistentVolumeClaim:
           claimName: homeassistant-data-pvc
-      - name: zigbee-device
-        hostPath:
-          path: /dev/ttyACM0 # Path to USB device on host node
-          type: CharDevice
 
-      # Add tolerations for master node taint
-      tolerations:
-      - key: "dedicated"
-        operator: "Equal"
-        value: "homeassistant"
-        effect: "NoSchedule"
-
-      # Add node affinity to ensure scheduling only on the master node with the label `homeassistant=true`
+      # Storage-heavy (config + Postgres on Longhorn): run where the volume
+      # replicas live, like Immich/Paperless/Samba.
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
             - matchExpressions:
-              - key: "homeassistant"
+              - key: kubernetes.io/hostname
                 operator: In
                 values:
-                - "true"
+                - halo-1
+                - halo-2
