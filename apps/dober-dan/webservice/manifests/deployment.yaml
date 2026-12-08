@@ -29,6 +29,28 @@ spec:
       securityContext:
         runAsUser: 1001
         fsGroup: 1001
+      affinity:
+        nodeAffinity:
+          # Never halo-8: it is a Pi 4 (Cortex-A72, ARMv8.0), the others are
+          # Pi 5 (A76). The prebuilt @node-rs/argon2 binary uses instructions
+          # the A72 lacks, so every login/password hash kills Node with SIGILL
+          # (exit 132) -> 502 on POST /login. Everything else works, so the pod
+          # looks healthy there. Landed on halo-8 on 2026-11-29 and logins
+          # broke unnoticed until existing sessions expired.
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [halo-8]
+          # Media volume: prefer the nodes holding the Longhorn replicas.
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [halo-1, halo-2]
       containers:
         - name: dober-dan
           image: ghcr.io/orazefabian/lang-learn-app/app:0.5.0
