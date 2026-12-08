@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Prints what this session pod may use, from the cgroup (the real limits;
+# `free` and `nproc` show the whole node). Exceeding the memory limit gets the
+# pod OOM-killed without warning, and with backoffLimit 0 the session and all
+# unpushed work are gone.
+#
+#   session-resources          human-readable summary
+#   session-resources --mb     just the remaining memory headroom in MiB
+set -euo pipefail
+
+cg=/sys/fs/cgroup
+mib() { echo $(( $1 / 1024 / 1024 )); }
+
+limit_raw=$(cat "$cg/memory.max" 2>/dev/null || echo max)
+current=$(cat "$cg/memory.current" 2>/dev/null || echo 0)
+# Page cache (cloned repos, read files) is reclaimed under pressure; anonymous
+# memory (process heaps) is what actually triggers the OOM kill.
+anon=$(awk '$1=="anon"{print $2}' "$cg/memory.stat" 2>/dev/null || echo "$current")
+
+if [[ "$limit_raw" == max ]]; then
+  limit=$(awk '/MemTotal/{print $2*1024}' /proc/meminfo)
+else
+  limit=$limit_raw
+fi
+headroom=$(( limit - anon ))
+
+if [[ "${1:-}" == --mb ]]; then mib "$headroom"; exit 0; fi
+
+read -r quota period < "$cg/cpu.max" 2>/dev/null || quota=max
+if [[ "$quota" == max ]]; then cpus=$(nproc); else cpus=$(( (quota + period - 1) / period )); fi
+
+echo "Memory limit:      $(mib "$limit") MiB$([[ "$limit_raw" == max ]] && echo ' (no cgroup limit; node total)')"
+echo "In use (anon):     $(mib "$anon") MiB   (incl. page cache: $(mib "$current") MiB)"
+echo "Headroom:          $(mib "$headroom") MiB"
+echo "CPU limit:         $cpus  (nproc says $(nproc): do not size worker pools from nproc)"
+echo "NODE_OPTIONS:      ${NODE_OPTIONS:-<unset>}"
+echo
+if (( headroom < 1536 * 1024 * 1024 )); then
+  echo "Under 1.5 GiB of headroom: push work in progress first, run one heavy command"
+  echo "at a time with workers capped, and leave full builds/test suites to CI."
+fi

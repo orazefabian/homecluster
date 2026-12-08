@@ -24,7 +24,18 @@ claude.ai cannot start anything on the cluster itself: Remote Control only lists
   this, sessions sat on `main`: the push was rejected by the ruleset and there was no PR to open.
   To continue an existing PR, ask the session to `git fetch origin <branch> && git switch <branch>`.
 - **Tools:** Node 22 (npm, pnpm and yarn via corepack), Python 3 (pip, venv), build-essential, git, gh,
-  kubectl, jq, ripgrep. There's no Docker, so images build in GitHub Actions. Memory limit 4 Gi.
+  kubectl, jq, ripgrep. There's no Docker, so images build in GitHub Actions.
+- **Resources: 2 CPU / 1.5 Gi memory** (limits in the n8n launcher's Job spec). Going over the memory
+  limit OOM-kills the pod, and with `backoffLimit: 0` the session is gone. Twice on 2026-12-08 that
+  happened during `pnpm install`/`pnpm check` on lang-learn-app (#198). So the session works *with* the
+  limit instead of discovering it:
+  - The entrypoint reads the cgroup limits and exports `SESSION_MEMORY_LIMIT_MB`, `SESSION_CPUS` and a
+    `NODE_OPTIONS=--max-old-space-size` of limit − 1 GiB (384–4096 MiB). Claude Code is a native binary
+    and isn't affected; Node tools the session starts get a heap cap by default.
+  - `session-resources` (in the image) prints limit, real usage (anon, not page cache), headroom and CPU
+    limit. `free`/`nproc` show the whole node and mislead here (`nproc` says 4 with a 2-CPU limit).
+  - The managed CLAUDE.md has a "Resources" section: check `session-resources` before heavy work, push
+    first, one heavy command at a time with workers capped, leave full builds/suites to CI.
 
 ## Modes
 

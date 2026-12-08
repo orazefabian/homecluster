@@ -80,6 +80,28 @@ jq --arg d "$dir" '.remoteDialogSeen = true
   | .projects[$d] = ((.projects[$d] // {}) + {hasTrustDialogAccepted: true})' "$cfg" > "$tmp"
 mv "$tmp" "$cfg"
 
+# Resource budget for everything the session runs. The pod's memory limit is
+# hard: exceeding it OOM-kills the pod with no warning, and with backoffLimit 0
+# the session and all unpushed work are gone. Claude Code itself (a native
+# binary, unaffected by NODE_OPTIONS) takes a few hundred MiB, so Node tools
+# get a V8 heap cap of "limit minus 1 GiB" (min 384, max 4096 MiB) by default.
+# The session CLAUDE.md tells Claude to check `session-resources` and to work
+# within it; this is the backstop for when it does not.
+mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
+if [[ "$mem_max" =~ ^[0-9]+$ ]]; then
+  limit_mb=$(( mem_max / 1024 / 1024 ))
+  heap_mb=$(( limit_mb - 1024 ))
+  (( heap_mb < 384 )) && heap_mb=384
+  (( heap_mb > 4096 )) && heap_mb=4096
+  export SESSION_MEMORY_LIMIT_MB=$limit_mb
+  export NODE_OPTIONS="--max-old-space-size=$heap_mb${NODE_OPTIONS:+ $NODE_OPTIONS}"
+fi
+read -r cpu_quota cpu_period < /sys/fs/cgroup/cpu.max 2>/dev/null || cpu_quota=max
+if [[ "$cpu_quota" =~ ^[0-9]+$ ]]; then
+  export SESSION_CPUS=$(( (cpu_quota + cpu_period - 1) / cpu_period ))
+fi
+echo "Resources: memory ${SESSION_MEMORY_LIMIT_MB:-unlimited} MiB, CPUs ${SESSION_CPUS:-$(nproc)}, NODE_OPTIONS=${NODE_OPTIONS:-}"
+
 cd "$dir"
 echo "Starting Remote Control session '$name' (mode: ${SESSION_MODE:-standard}) ..."
 # --spawn session: exactly one session; the process exits when it ends, and
