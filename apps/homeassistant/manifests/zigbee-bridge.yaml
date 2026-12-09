@@ -13,6 +13,11 @@
 # ZHA is connected, and the loop re-opens the port after a disconnect. For the
 # same reason there is deliberately no TCP liveness/readiness probe — a probe
 # connection would take the stick away from ZHA.
+#
+# TCP keepalive (30s idle, 3×10s probes) matters: if HA's node dies without
+# closing the connection, socat would otherwise hold the half-open socket (and
+# the stick) forever and ZHA could never reconnect. With it, the bridge frees
+# itself within ~60s.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -39,7 +44,7 @@ spec:
         args:
         - |
           while true; do
-            socat -d -d TCP-LISTEN:20108,reuseaddr,nodelay \
+            socat -d -d TCP-LISTEN:20108,reuseaddr,nodelay,keepalive,keepidle=30,keepintvl=10,keepcnt=3 \
               FILE:/dev/ttyACM0,raw,echo=0,b115200
             echo "socat exited ($?), restarting in 1s"
             sleep 1
