@@ -56,7 +56,7 @@ spec:
             # is excluded and resolved upstream: Headscale terminates its own
             # TLS and WireGuard is UDP, neither goes through the ingress.
             - name: FTLCONF_misc_dnsmasq_lines
-              value: "address=/fabseit.net/192.168.8.30;server=/vpn.fabseit.net/#"
+              value: "address=/fabseit.net/192.168.8.30;server=/vpn.fabseit.net/#;server=/minecraft.fabseit.net/#"
             # Clears the per-app CNAMEs once set via the UI; the wildcard above
             # replaces them.
             - name: FTLCONF_dns_cnameRecords
