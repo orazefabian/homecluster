@@ -55,8 +55,10 @@ spec:
             # ingress-nginx LB, so new apps need no DNS entry. vpn.fabseit.net
             # is excluded and resolved upstream: Headscale terminates its own
             # TLS and WireGuard is UDP, neither goes through the ingress.
+            # rc-explorer.fabseit.net is hosted on Vercel (Cloudflare CNAME),
+            # not in the cluster, so it is resolved upstream as well.
             - name: FTLCONF_misc_dnsmasq_lines
-              value: "address=/fabseit.net/192.168.8.30;server=/vpn.fabseit.net/#;server=/minecraft.fabseit.net/#"
+              value: "address=/fabseit.net/192.168.8.30;server=/vpn.fabseit.net/#;server=/minecraft.fabseit.net/#;server=/rc-explorer.fabseit.net/#"
             # Clears the per-app CNAMEs once set via the UI; the wildcard above
             # replaces them.
             - name: FTLCONF_dns_cnameRecords
