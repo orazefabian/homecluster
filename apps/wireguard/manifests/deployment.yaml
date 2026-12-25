@@ -38,7 +38,7 @@ spec:
         # a new peer (scan in the WireGuard app):
         #   kubectl -n halo exec deploy/wireguard -c wireguard -- qrencode -t ansiutf8 -r /config/peer_<name>/peer_<name>.conf
         - name: PEERS
-          value: fabseMobile,benni,volte,damian,christina,dyna,chrissiPc,silvia,fabianPC
+          value: fabseMobile,benni,volte,damian,christina,dyna,chrissiPc,silvia,fabianPC,fabianMacLinux
         - name: PUID
           value: '1000'
         - name: PGID
