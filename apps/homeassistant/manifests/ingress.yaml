@@ -24,4 +24,4 @@ spec:
     - hosts:
         - homeassistant.halo.fabseit.net
         - homeassistant.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: homeassistant-fabseit-net-prod-tls

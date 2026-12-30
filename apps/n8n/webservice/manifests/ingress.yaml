@@ -24,4 +24,4 @@ spec:
     - hosts:
         - n8n.halo.fabseit.net
         - n8n.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: n8n-fabseit-net-prod-tls

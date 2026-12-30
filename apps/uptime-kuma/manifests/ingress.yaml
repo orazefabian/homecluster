@@ -24,4 +24,4 @@ spec:
     - hosts:
         - uptime.halo.fabseit.net
         - uptime.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: uptime-fabseit-net-prod-tls

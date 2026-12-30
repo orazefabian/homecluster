@@ -24,4 +24,4 @@ spec:
     - hosts:
         - pihole.halo.fabseit.net
         - pihole.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: pihole-fabseit-net-prod-tls
