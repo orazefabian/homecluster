@@ -8,7 +8,7 @@
     "viewBox": [1210, 480]
   },
   "components": [
-    { "id": "ingress", "type": "cloud", "label": "ingress-nginx", "sublabel": "192.168.8.30 · TLS", "pos": [400, 40], "size": [200, 64] },
+    { "id": "ingress", "type": "cloud", "label": "Traefik", "sublabel": "192.168.8.30 · TLS", "pos": [400, 40], "size": [200, 64] },
     { "id": "lan", "type": "frontend", "label": "LAN Clients", "sublabel": "192.168.8.0/24", "pos": [1030, 40], "size": [150, 64] },
     { "id": "ha", "type": "backend", "label": "Home Assistant", "sublabel": "2026.7.4 · .8.36:8123", "pos": [30, 200], "size": [170, 64], "tag": "Zigbee via TCP bridge" },
     { "id": "immich", "type": "backend", "label": "Immich Server", "sublabel": "v3.1.0 · photos", "pos": [300, 200], "size": [190, 64] },
