@@ -1,0 +1,22 @@
+# k3s owns CoreDNS and its Corefile; this ConfigMap is its extension point and
+# CoreDNS reloads it without a restart.
+#
+# By default CoreDNS forwards to the node's resolvers in random order. One of
+# them is 1.1.1.1, which has no records for the internal *.fabseit.net names,
+# so lookups from pods failed at random.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  fabseit.server: |
+    fabseit.net:53 {
+        errors
+        cache 30
+        # Pi-hole; the FritzBox only while Pi-hole is down, which keeps public
+        # names such as vpn.fabseit.net working.
+        forward . 192.168.8.53 192.168.8.1 {
+            policy sequential
+        }
+    }
