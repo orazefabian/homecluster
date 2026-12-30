@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: headplane
   namespace: halo
+  annotations:
+    cert-manager.io/cluster-issuer: cloudflare-clusterissuer-prod
 spec:
   ingressClassName: nginx
   # Reachable as both headplane.halo.fabseit.net and headplane.fabseit.net. The
@@ -21,6 +23,9 @@ spec:
                   number: 3000
     - host: headplane.fabseit.net
       http: *http
+  # One certificate per hostname, unlike the other apps: headplane.fabseit.net
+  # redirects to headplane.halo.fabseit.net, which must not reuse the connection
+  # (https://github.com/traefik/traefik/issues/14394).
   tls:
     - hosts:
         - headplane.halo.fabseit.net
@@ -59,6 +64,7 @@ spec:
                   number: 3000
     - host: headplane.fabseit.net
       http: *http
+  # Certificates are issued through the headplane Ingress above.
   tls:
     - hosts:
         - headplane.halo.fabseit.net
