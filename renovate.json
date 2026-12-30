@@ -14,7 +14,7 @@
   },
   "helmv3": {
     "fileMatch": [
-      "^infrastructure/(cert-manager|ingress-nginx|monitoring|external-secrets)/Chart\\.ya?ml$"
+      "^infrastructure/(cert-manager|ingress-nginx|traefik|monitoring|external-secrets)/Chart\\.ya?ml$"
     ]
   },
   "packageRules": [
@@ -141,6 +141,11 @@
       "matchFileNames": ["infrastructure/ingress-nginx/**"],
       "groupName": "infra: ingress-nginx",
       "groupSlug": "infra-ingress-nginx"
+    },
+    {
+      "matchFileNames": ["infrastructure/traefik/**"],
+      "groupName": "infra: traefik",
+      "groupSlug": "infra-traefik"
     },
     {
       "matchFileNames": ["infrastructure/metallb/**"],

@@ -50,6 +50,7 @@ Here's how the repo is organized:
 │   ├── cert-manager/
 │   ├── metallb/
 │   ├── ingress-nginx/
+│   ├── traefik/
 │   ├── secets-backup/
 │   ├── reloader/
 │   ├── kite/
@@ -79,6 +80,7 @@ Here's how the repo is organized:
     - `cert-manager`: Automated TLS certificate management (deployed via Helm). 🔑
     - `metallb`: Load balancer for bare-metal clusters. ⚖️
     - `ingress-nginx`: HTTP and HTTPS routing for services (deployed via Helm). 🌍
+    - `traefik`: Successor of ingress-nginx, running in parallel during the migration (deployed via Helm). 🚦
     - `external-secrets`: Syncs k8s Secrets from Vaultwarden (External Secrets Operator, deployed via Helm). 🔐
     - `reloader`: Make your pods reload on secrets or configmap changes. ⟳
     - `kite`: Modern k8s dashboard.

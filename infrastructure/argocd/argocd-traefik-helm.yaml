@@ -1,0 +1,29 @@
+# Not in helm-applicationset because of skipCrds: the chart ships the traefik.io
+# and hub.traefik.io CRDs, but only the ingress-nginx provider is enabled, so
+# nothing would read them.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik-helm
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/orazefabian/homecluster-helm
+    targetRevision: HEAD
+    path: ./infrastructure/traefik
+    helm:
+      skipCrds: true
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    automated:
+      # See argocd-manifests-applicationset.yaml for the reasoning.
+      selfHeal: false
+      prune: true

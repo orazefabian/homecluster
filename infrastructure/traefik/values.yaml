@@ -1,0 +1,109 @@
+# Values for the upstream traefik subchart.
+#
+# NOTE: these must stay nested under `traefik:` — the key has to match the
+# dependency name in Chart.yaml, otherwise Helm silently ignores them.
+#
+# Traefik serves the existing `ingressClassName: nginx` Ingresses, including
+# their nginx.ingress.kubernetes.io/* annotations. Never go below v3.8.3: older
+# versions let a forged X-Original-URL header bypass the Longhorn login
+# (GHSA-h7j7-gm2j-mq6j).
+traefik:
+  fullnameOverride: traefik
+
+  providers:
+    kubernetesIngressNGINX:
+      enabled: true
+      ingressClass: nginx
+      controllerClass: k8s.io/ingress-nginx
+      # An ExternalName Service could route around the Longhorn NetworkPolicy.
+      disableSvcExternalName: true
+      # Off while ingress-nginx runs in parallel: both would keep overwriting
+      # the Ingress status. Turn on at cutover.
+      publishService:
+        enabled: false
+    # Only the provider above. No IngressRoute/Middleware objects are read, so
+    # nobody can add a route that skips the Longhorn login.
+    kubernetesCRD:
+      enabled: false
+    kubernetesIngress:
+      enabled: false
+    file:
+      enabled: true
+      content:
+        http:
+          middlewares:
+            # Same header ingress-nginx sends on every HTTPS response.
+            hsts:
+              headers:
+                stsSeconds: 31536000
+                stsIncludeSubdomains: true
+
+  # The Ingresses use the existing `nginx` class.
+  ingressClass:
+    enabled: false
+  api:
+    dashboard: false
+  global:
+    checkNewVersion: false
+
+  ports:
+    # No entrypoint redirect to HTTPS: the provider already answers with 308
+    # for every Ingress with TLS, while the entrypoint redirect would send 301.
+    web:
+      http:
+        # Drop headers like X_Forwarded_For, as nginx does.
+        aliasHeadersStrategy: delete
+    websecure:
+      http:
+        aliasHeadersStrategy: delete
+        middlewares:
+          - hsts@file
+      transport:
+        respondingTimeouts:
+          # Limits the whole request, not idle time: the 60s default would cut
+          # off large Immich uploads.
+          readTimeout: 0
+
+  service:
+    spec:
+      type: LoadBalancer
+      # Temporary, for testing next to ingress-nginx. Becomes 192.168.8.30 at
+      # cutover.
+      loadBalancerIP: 192.168.8.38
+
+  deployment:
+    replicas: 2
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  affinity:
+    # Not on halo-0 (control plane, no fan).
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+          topologyKey: kubernetes.io/hostname
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+
+  accessLog:
+    enabled: true
+  metrics:
+    prometheus:
+      service:
+        enabled: true
+      serviceMonitor:
+        enabled: true
+        additionalLabels:
+          release: monitoring-helm

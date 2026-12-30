@@ -14,6 +14,8 @@ ArgoCD watches this repo and auto-syncs everything. Two ApplicationSets:
 - **manifest-based** (`argocd-manifests-applicationset.yaml`): plain YAML apps and infra
 - **Helm-based** (`argocd-helm-applicationset.yaml`): cert-manager, ingress-nginx, longhorn, metallb, monitoring, external-secrets
 
+Traefik is its own Application (`argocd-traefik-helm.yaml`) because it needs `skipCrds`.
+
 ServerSideApply is enabled cluster-wide to handle oversized CRD annotations (kube-prometheus-stack hits the 262 KB annotation limit without it). Prune is disabled to prevent accidental deletions.
 
 ---
@@ -24,6 +26,7 @@ ServerSideApply is enabled cluster-wide to handle oversized CRD annotations (kub
 |----|------|
 | `192.168.8.1` | FritzBox router / DHCP / DNS relay |
 | `192.168.8.30` | ingress-nginx LoadBalancer (all HTTP/HTTPS ingress) |
+| `192.168.8.38` | Traefik LoadBalancer (temporary, takes over `.30` from ingress-nginx, see #175) |
 | `192.168.8.36` | Home Assistant direct LoadBalancer (port 8123) |
 | `192.168.8.51` | WireGuard VPN (UDP 51820) |
 | `192.168.8.53` | Pi-hole DNS (TCP/UDP 53) |
