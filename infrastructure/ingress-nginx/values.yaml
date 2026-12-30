@@ -6,6 +6,7 @@
 ingress-nginx:
   controller:
     service:
-      # Pins the ingress VIP. Until this was nested, .30 was only the first free
-      # address MetalLB handed out from the pool; now it is requested explicitly.
-      loadBalancerIP: 192.168.8.30
+      # Hot standby since Traefik took over 192.168.8.30 (#175). To roll back,
+      # swap the two loadBalancerIPs; ingress-nginx has to be synced last, after
+      # Traefik has released .30, or MetalLB leaves its Service pending.
+      loadBalancerIP: 192.168.8.39

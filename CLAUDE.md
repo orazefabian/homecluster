@@ -25,8 +25,8 @@ ServerSideApply is enabled cluster-wide to handle oversized CRD annotations (kub
 | IP | Role |
 |----|------|
 | `192.168.8.1` | FritzBox router / DHCP / DNS relay |
-| `192.168.8.30` | ingress-nginx LoadBalancer (all HTTP/HTTPS ingress) |
-| `192.168.8.38` | Traefik LoadBalancer (temporary, takes over `.30` from ingress-nginx, see #175) |
+| `192.168.8.30` | Traefik LoadBalancer (all HTTP/HTTPS ingress) |
+| `192.168.8.39` | ingress-nginx LoadBalancer (standby for rollback until it is removed, see #175) |
 | `192.168.8.36` | Home Assistant direct LoadBalancer (port 8123) |
 | `192.168.8.51` | WireGuard VPN (UDP 51820) |
 | `192.168.8.53` | Pi-hole DNS (TCP/UDP 53) |

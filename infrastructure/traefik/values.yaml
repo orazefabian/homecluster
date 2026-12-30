@@ -21,7 +21,7 @@ traefik:
       # An ExternalName Service could route around the Longhorn NetworkPolicy.
       disableSvcExternalName: true
       # Off while ingress-nginx runs in parallel: both would keep overwriting
-      # the Ingress status. Turn on at cutover.
+      # the Ingress status. Turn on when ingress-nginx is removed.
       publishService:
         enabled: false
     # Only the provider above. No IngressRoute/Middleware objects are read, so
@@ -70,9 +70,9 @@ traefik:
   service:
     spec:
       type: LoadBalancer
-      # Temporary, for testing next to ingress-nginx. Becomes 192.168.8.30 at
-      # cutover.
-      loadBalancerIP: 192.168.8.38
+      # The ingress VIP: Pi-hole, FritzBox and the Vaultwarden bridge's
+      # hostAliases all point here.
+      loadBalancerIP: 192.168.8.30
 
   deployment:
     replicas: 2
