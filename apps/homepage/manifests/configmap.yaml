@@ -8,81 +8,104 @@ metadata:
 data:
   settings.yaml: |
     title: halo cluster
+    # The photo is texture only; the cards carry their own solid fill (custom.css).
+    # cardBlur is gone on purpose: Homepage documents it as incompatible with the
+    # background blur/saturate/brightness filters.
     background:
       image: /images/background.jpg
-      blur: xl
-      brightness: 55
-      saturate: 60
-      opacity: 100
-    cardBlur: xl
+      blur: md
+      brightness: 75
+      saturate: 75
+      opacity: 85
     theme: dark
     color: slate
     headerStyle: boxedWidgets
+    cardStyle: hairline
+    blockStyle: refined
+    font: plexData
+    statusStyle: dot
     hideVersion: true
+    useEqualHeights: true
+    quicklaunch:
+      searchDescriptions: true
+      provider: duckduckgo
+      mobileButtonPosition: bottom-right
     layout:
-      Infrastructure:
+      Cluster:
         style: row
         columns: 4
-        useEqualHeights: true
-      Applications:
+      Home:
         style: row
         columns: 4
-        useEqualHeights: true
+      Network:
+        style: row
+        columns: 4
+      Shortcuts:
+        style: row
+        columns: 6
 
   custom.css: |
-    /*
-     * Homepage's default tiles are near-transparent (dark:bg-white/5 = 5%).
-     * Over a visible background image the text is unreadable, so give the
-     * service cards, bookmark cards and top widget boxes a solid dark
-     * (slate-900) backing while keeping the frosted-glass blur.
-     *
-     * .information-widget-search needs naming on top of .widget-container:
-     * the search widget renders via ContainerForm, which (unlike Container)
-     * never appends the widget-container class, so it would otherwise keep
-     * the default 5% fill and look washed out.
-     */
+    /* Solid cards: contrast no longer depends on which part of the photo is behind. */
     .service-card,
     .widget-container,
-    .information-widget-search,
-    .bookmark a {
-      background-color: rgba(15, 23, 42, 0.72) !important;
+    .information-widget-search {
+      background-color: rgba(15, 23, 42, 0.86) !important;
+    }
+    .service-card:hover {
+      background-color: rgba(30, 41, 59, 0.95) !important;
     }
 
-    .service-card:hover,
-    .bookmark a:hover {
-      background-color: rgba(30, 41, 59, 0.85) !important;
+    /* Bigger values and labels than blockStyle: refined ships with (13px / 10px at 60%). */
+    .service-block { background-color: rgba(148, 163, 184, 0.07); }
+    .service-block-value { font-size: 16px; line-height: 22px; }
+    .service-block-label { font-size: 11px; letter-spacing: 0.02em; opacity: 0.8; text-transform: none; }
+
+    .service-block-label { font-family: Manrope, sans-serif; }
+
+    /* Highlights: services.yaml only sets warn/danger rules, so a healthy page has
+     * no coloured blocks. The colours live here and not in settings.yaml's
+     * blockHighlights, because Homepage's Tailwind build is precompiled and
+     * ignores utility classes it does not already contain. */
+    .service-block[data-highlight-level="warn"] { background-color: #fbbf24; color: #1c1303; }
+    .service-block[data-highlight-level="danger"] { background-color: #e11d48; color: #fff; }
+    .service-block[data-highlight-level] .service-block-label { opacity: 1; }
+
+    /* Healthy pods whisper, everything else speaks up. */
+    .k8s-status { padding: 12px; }
+    .k8s-status[title="running"] > div { width: 7px; height: 7px; opacity: 0.55; }
+    .k8s-status:not([title="running"]) > div { box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.3); }
+
+    /* The kubernetes widget prints FREE memory above a bar that shows USED. Say so. */
+    .information-widget-kubernetes .text-left > div:nth-child(3) > div:first-child::after {
+      content: " free";
+      opacity: 0.7;
     }
 
-    /* Tone the search input down so it reads as a field on the dark form
-     * rather than a bright panel. */
+    /* Header boxes share one height. */
+    #widgets-wrap, #information-widgets-right { align-items: stretch; }
+    #information-widgets-right { margin: 0; }
+
+    .service-group-name { font-size: 1.05rem; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+
     .information-widget-search input {
       background-color: rgba(255, 255, 255, 0.06) !important;
       border-color: rgba(148, 163, 184, 0.3) !important;
       color: #e2e8f0 !important;
     }
+    .information-widget-search input::placeholder { color: rgba(226, 232, 240, 0.7) !important; }
 
-    .information-widget-search input::placeholder {
-      color: rgba(226, 232, 240, 0.6) !important;
-    }
-
-    /*
-     * The section headers sit directly on the (now visible) background image,
-     * not on a tile. A text-shadow keeps them legible over bright areas of
-     * the photo without having to dim the whole background.
-     */
-    .service-group-name,
-    .bookmark-group-name {
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
+    /* Keyboard focus is otherwise hard to see on dark cards. */
+    .service-card a:focus-visible,
+    .service-card button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -2px; border-radius: 6px; }
 
   kubernetes.yaml: |
     mode: cluster
 
   docker.yaml: ""
 
+  # The `resources` widget is dropped: it reads whichever node the homepage pod
+  # landed on, which the kubernetes widget already shows by name.
   widgets.yaml: |
-    # Note: the kubernetes widget renders CPU + memory bars unconditionally;
-    # it only reads showLabel/label, so cpu/memory keys here would be ignored.
     - kubernetes:
         cluster:
           show: true
@@ -91,136 +114,128 @@ data:
         nodes:
           show: true
           showLabel: true
-    # This reads the node the homepage pod happens to be scheduled on, not the
-    # cluster as a whole - the kubernetes widget above covers cluster-wide.
-    # disk/cputemp are omitted: they'd report the container's filesystem and
-    # need host sensors that aren't exposed to the pod.
-    - resources:
-        label: system
-        cpu: true
-        memory: true
-        uptime: true
-        expanded: true
-        refresh: 3000
     - search:
         provider: duckduckgo
         target: _blank
         showSearchSuggestions: true
+    - datetime:
+        text_size: xl
+        locale: en-GB
+        format:
+          weekday: short
+          day: numeric
+          month: short
+          hour: "2-digit"
+          minute: "2-digit"
 
-  # Pod status badges: `app` enables the k8s status UI on the tile, and
-  # `podSelector` supplies the actual label selector. podSelector is required
-  # here because Homepage otherwise defaults to `app.kubernetes.io/name=<app>`,
-  # while these workloads are labelled with a plain `app:` key.
-  # Clicking a badge expands live CPU/memory for the pod.
-  #
-  # Widget credentials: {{HOMEPAGE_VAR_X}} is replaced at read time with the env
-  # var of the same name, which the deployment pulls in via envFrom from secret
-  # `homepage-secret` (kept out of git, see homecluster-secrets). No credential
-  # ever lands in this ConfigMap.
-  #
-  # Widget URLs use in-cluster Service DNS so the tiles keep working when
-  # ingress-nginx or Pi-hole is down, with two exceptions called out inline:
-  # Paperless (Django ALLOWED_HOSTS) and ArgoCD (self-signed in-cluster TLS).
-  #
-  # `fields` is capped at four per widget on purpose: the Infrastructure and
-  # Applications rows use useEqualHeights, so the tallest tile sets the height
-  # of the whole row.
-  #
-  # Kite, Longhorn, n8n, Bitwarden and Headplane stay link-only - Homepage has
-  # no widget for any of them.
+  # Rule for this file: a tile gets a widget only if a number on it could make
+  # you click. Everything else is a shortcut. All four rows are full.
   services.yaml: |
-    - Infrastructure:
+    - Cluster:
         - Kite:
             href: https://kite.halo.fabseit.net
-            description: Kubernetes dashboard
+            description: Nodes and workloads
             icon: kubernetes.png
-        - Architecture:
-            href: https://architecture.halo.fabseit.net
-            description: Cluster diagrams
-            icon: mdi-sitemap
-        - ArgoCD:
-            href: https://argocd.halo.fabseit.net
-            description: GitOps deployments
-            icon: argo-cd.png
-            # Via the ingress, not argocd-server.argocd.svc: the in-cluster
-            # endpoint serves a self-signed cert that Node rejects.
             widget:
-              type: argocd
-              url: https://argocd.halo.fabseit.net
-              key: "{{HOMEPAGE_VAR_ARGOCD_KEY}}"
-              fields: ["apps", "synced", "outOfSync", "degraded"]
-        - Longhorn:
-            href: https://longhorn.halo.fabseit.net
-            description: Storage
-            icon: longhorn.png
+              type: prometheusmetric
+              url: http://prometheus-operated.monitoring.svc.cluster.local:9090
+              refreshInterval: 60000
+              metrics:
+                - label: Nodes ready
+                  query: sum(kube_node_status_condition{condition="Ready",status="true"})
+                - label: Pods stuck
+                  query: count(kube_pod_status_phase{phase=~"Pending|Failed|Unknown"} == 1) or vector(0)
+                - label: Hottest node
+                  query: max(node_hwmon_temp_celsius{chip="thermal_thermal_zone0",sensor="temp0"})
+                  format:
+                    type: number
+                    suffix: "°C"
+                    options:
+                      maximumFractionDigits: 0
+              highlight:
+                Nodes ready:
+                  numeric: { level: danger, when: lt, value: 4 }
+                Pods stuck:
+                  numeric: { level: warn, when: gt, value: 0 }
+                # Same threshold as NodeTemperatureHigh; halo-0 idles around 84.
+                Hottest node:
+                  numeric: { level: warn, when: gt, value: 85 }
         - Monitoring:
             href: https://monitoring.halo.fabseit.net
             description: Prometheus + Grafana
             icon: grafana.png
-            # version 2 is the API shape for Grafana > 10.4; kube-prometheus-stack
-            # 67.11 ships Grafana 11.x. The credentials belong to a dedicated
-            # Viewer user, not the chart's admin account.
+            # Not the grafana widget: it counts Grafana-managed alerts, while the
+            # homelab rules are PrometheusRules. Filtering on severity also
+            # leaves out Watchdog, which always fires.
             widget:
-              type: grafana
-              version: 2
-              url: http://monitoring-helm-grafana.monitoring.svc.cluster.local
-              username: "{{HOMEPAGE_VAR_GRAFANA_USERNAME}}"
-              password: "{{HOMEPAGE_VAR_GRAFANA_PASSWORD}}"
-              fields: ["dashboards", "datasources", "totalalerts", "alertstriggered"]
-        - Pi-hole:
-            href: https://pihole.halo.fabseit.net/admin/login
-            description: DNS / ad blocking
-            icon: pi-hole.png
-            namespace: halo
-            app: pihole
-            podSelector: app=pihole
-            # version 6 is mandatory for the v6 API (image pihole/pihole:2026.07.2);
-            # without it Homepage talks to the removed v5 endpoints.
+              type: prometheusmetric
+              url: http://prometheus-operated.monitoring.svc.cluster.local:9090
+              refreshInterval: 60000
+              metrics:
+                - label: Critical
+                  query: count(ALERTS{alertstate="firing",severity="critical"}) or vector(0)
+                - label: Warnings
+                  query: count(ALERTS{alertstate="firing",severity="warning"}) or vector(0)
+                - label: Targets down
+                  query: count(up == 0) or vector(0)
+              highlight:
+                Critical:
+                  numeric: { level: danger, when: gt, value: 0 }
+                Warnings:
+                  numeric: { level: warn, when: gt, value: 0 }
+                Targets down:
+                  numeric: { level: warn, when: gt, value: 0 }
+        - ArgoCD:
+            href: https://argocd.halo.fabseit.net
+            description: GitOps deployments
+            icon: argo-cd.png
             widget:
-              type: pihole
-              version: 6
-              url: http://pihole.halo.svc.cluster.local
-              key: "{{HOMEPAGE_VAR_PIHOLE_KEY}}"
-              fields: ["queries", "blocked", "blocked_percent", "gravity"]
-        - Uptime Kuma:
-            href: https://uptime.halo.fabseit.net
-            description: Uptime monitoring
-            icon: uptime-kuma.png
-            namespace: halo
-            app: uptime-kuma
-            podSelector: app=uptime-kuma
-            # No credential - the widget reads a public status page instead of the
-            # API. `slug` must match a status page created in Uptime Kuma
-            # (the path segment after /status/), otherwise the tile 404s.
+              type: argocd
+              url: https://argocd.halo.fabseit.net
+              key: "{{HOMEPAGE_VAR_ARGOCD_KEY}}"
+              fields: ["synced", "outOfSync", "degraded"]
+              highlight:
+                outOfSync:
+                  numeric: { level: warn, when: gt, value: 0 }
+                degraded:
+                  numeric: { level: danger, when: gt, value: 0 }
+        - Longhorn:
+            href: https://longhorn.halo.fabseit.net
+            description: Storage and backups
+            icon: longhorn.png
+            # Through Prometheus: longhorn-manager's NetworkPolicy blocks this
+            # namespace, so Homepage's own longhorn info widget can't connect.
             widget:
-              type: uptimekuma
-              url: http://uptime-kuma.halo.svc.cluster.local:3001
-              slug: halo
-              fields: ["up", "down", "uptime"]
-        - Speedtest:
-            href: https://speedtest.halo.fabseit.net
-            description: Network speed test
-            icon: speedtest-tracker.png
-            namespace: halo
-            app: speedtest
-            podSelector: app=speedtest
-            # Widget version 1 (the default): the deployed image is the
-            # henrywhitaker3 variant. version 2 - and its `key` field - only
-            # applies to the alexjustesen fork.
-            widget:
-              type: speedtest
-              url: http://speedtest.halo.svc.cluster.local
-              bitratePrecision: 1
-              fields: ["download", "upload", "ping"]
-        - Headplane:
-            href: https://headplane.halo.fabseit.net
-            description: Headscale web UI
-            icon: tailscale.png
-            namespace: halo
-            app: headplane
-            podSelector: app=headplane
+              type: prometheusmetric
+              url: http://prometheus-operated.monitoring.svc.cluster.local:9090
+              refreshInterval: 60000
+              metrics:
+                - label: Degraded
+                  query: count(longhorn_volume_robustness{state=~"degraded|faulted"} == 1) or vector(0)
+                - label: Fullest disk
+                  query: 100 * max(max by (node, disk) (longhorn_disk_usage_bytes{disk!~"default-disk-.*"}) / max by (node, disk) (longhorn_disk_capacity_bytes{disk!~"default-disk-.*"}))
+                  format:
+                    type: number
+                    suffix: "%"
+                    options:
+                      maximumFractionDigits: 0
+                - label: Oldest backup
+                  query: max(time() - (longhorn_volume_last_backup_at{pvc!~"prometheus-.*|alertmanager-.*|claude-auth"} > 0) and on (volume) (longhorn_volume_state{state="attached"} == 1))
+                  format:
+                    type: number
+                    scale: "1/86400"
+                    suffix: " d"
+                    options:
+                      maximumFractionDigits: 0
+              highlight:
+                Degraded:
+                  numeric: { level: danger, when: gt, value: 0 }
+                Fullest disk:
+                  numeric: { level: warn, when: gte, value: 75 }
+                Oldest backup:
+                  numeric: { level: warn, when: gt, value: 9 }
 
-    - Applications:
+    - Home:
         - Home Assistant:
             href: https://homeassistant.halo.fabseit.net
             description: Home automation
@@ -232,61 +247,148 @@ data:
               type: homeassistant
               url: http://homeassistant.halo.svc.cluster.local:8123
               key: "{{HOMEPAGE_VAR_HOMEASSISTANT_KEY}}"
-              fields: ["people_home", "lights_on", "switches_on"]
+              custom:
+                - label: People home
+                  template: "{{ states.person | selectattr('state','eq','home') | list | count }}"
+                - label: Lights on
+                  template: "{{ states.light | selectattr('state','eq','on') | list | count }}"
+                - label: Low batteries
+                  template: "{{ states.sensor | selectattr('attributes.device_class','defined') | selectattr('attributes.device_class','eq','battery') | map(attribute='state') | map('float', 100) | select('lt', 20) | list | count }}"
+              highlight:
+                Low batteries:
+                  numeric: { level: warn, when: gt, value: 0 }
+        - Energy:
+            href: https://homeassistant.halo.fabseit.net/energy
+            description: Smart meter and heating
+            icon: mdi-lightning-bolt-#fbbf24
+            # Templates, not `state`: a missing entity then shows "-" instead of a
+            # 404 block. "Today" needs a daily Utility Meter helper in Home Assistant
+            # named "Grid energy today" on sensor.kwh_total_active_energy_consumed.
+            widget:
+              type: homeassistant
+              url: http://homeassistant.halo.svc.cluster.local:8123
+              key: "{{HOMEPAGE_VAR_HOMEASSISTANT_KEY}}"
+              custom:
+                - label: Power now
+                  template: "{{ states('sensor.instantaneous_total_active_power') | float | round | int ~ ' W' if has_value('sensor.instantaneous_total_active_power') else '-' }}"
+                - label: Today
+                  template: "{{ states('sensor.grid_energy_today') | float | round(1) ~ ' kWh' if has_value('sensor.grid_energy_today') else '-' }}"
+                - label: Boiler
+                  template: "{{ states('sensor.eta_192_168_8_134_kessel_kessel_kessel') | float | round | int ~ ' °C' if has_value('sensor.eta_192_168_8_134_kessel_kessel_kessel') else '-' }}"
         - Immich:
             href: https://immich.halo.fabseit.net
-            description: Photo management
+            description: Photos
             icon: immich.png
             namespace: halo
             app: immich-server
             podSelector: app=immich-server
-            # version 2 is required from Immich v1.118 onward (deployed: v3.1.0).
-            # The API key needs the server.statistics permission.
             widget:
               type: immich
               version: 2
               url: http://immich-server.halo.svc.cluster.local:2283
               key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
-              fields: ["users", "photos", "videos", "storage"]
+              fields: ["photos", "videos", "storage"]
         - Paperless:
             href: https://paperless.halo.fabseit.net
-            description: Document management
-            icon: paperless-ngx.png
+            description: Documents
+            icon: mdi-leaf-#4ade80
             namespace: halo
             app: paperless
             podSelector: app=paperless
-            # In-cluster Service, not the ingress. Going through the public
-            # hostname made this tile flap with `queryAaaa ENODATA`: the name has
-            # no AAAA record, and Homepage's proxy treats the empty IPv6 answer
-            # as fatal instead of falling back to the A record. This Host header
-            # must stay in paperless' PAPERLESS_ALLOWED_HOSTS (apps/paperless/
-            # webservice/manifests/deployment.yaml), or the widget gets HTTP 400.
+            # Host header must stay in PAPERLESS_ALLOWED_HOSTS. The inbox count
+            # stays "-" until a tag in Paperless is marked as the inbox tag.
             widget:
               type: paperlessngx
               url: http://paperless-service.halo.svc.cluster.local:8000
               key: "{{HOMEPAGE_VAR_PAPERLESS_KEY}}"
-              fields: ["total", "inbox"]
+              fields: ["inbox", "total"]
+              highlight:
+                inbox:
+                  numeric: { level: warn, when: gte, value: 10 }
+
+    - Network:
+        - Uptime Kuma:
+            href: https://uptime.halo.fabseit.net
+            description: Uptime monitoring
+            icon: uptime-kuma.png
+            namespace: halo
+            app: uptime-kuma
+            podSelector: app=uptime-kuma
+            widget:
+              type: uptimekuma
+              url: http://uptime-kuma.halo.svc.cluster.local:3001
+              slug: halo
+              fields: ["up", "down", "uptime"]
+              highlight:
+                down:
+                  numeric: { level: danger, when: gt, value: 0 }
+        - FRITZ!Box:
+            href: http://192.168.8.1
+            description: Router
+            icon: avm-fritzbox.png
+            # No credentials. Needs "Transmit status information over UPnP" on.
+            widget:
+              type: fritzbox
+              url: http://192.168.8.1
+              fields: ["connectionStatus", "down", "up"]
+        - Pi-hole:
+            href: https://pihole.halo.fabseit.net/admin/login
+            description: DNS and ad blocking
+            icon: pi-hole.png
+            namespace: halo
+            app: pihole
+            podSelector: app=pihole
+            widget:
+              type: pihole
+              version: 6
+              url: http://pihole.halo.svc.cluster.local
+              key: "{{HOMEPAGE_VAR_PIHOLE_KEY}}"
+              fields: ["queries", "blocked_percent"]
+        - Speedtest:
+            href: https://speedtest.halo.fabseit.net
+            description: Last speed test
+            icon: speedtest-tracker.png
+            namespace: halo
+            app: speedtest
+            podSelector: app=speedtest
+            widget:
+              type: speedtest
+              url: http://speedtest.halo.svc.cluster.local
+              fields: ["download", "upload", "ping"]
+
+    - Shortcuts:
+        - Bitwarden:
+            href: https://bitwarden.halo.fabseit.net
+            description: Passwords
+            icon: bitwarden.png
+            namespace: halo
+            app: bitwarden
+            podSelector: app=bitwarden
+        - Dober dan:
+            href: https://dober-dan.halo.fabseit.net
+            description: Slovene lessons
+            icon: mdi-translate-#7dd3fc
         - n8n:
             href: https://n8n.halo.fabseit.net
-            description: Workflow automation
+            description: Workflows
             icon: n8n.png
             namespace: halo
             app: n8n
             podSelector: app=n8n
         - Claude session:
             href: https://n8n.halo.fabseit.net/form/claude-session
-            description: Start/stop an on-demand Claude Code session
-            icon: mdi-robot-outline
-        - Bitwarden:
-            href: https://bitwarden.halo.fabseit.net
-            description: Password manager
-            icon: bitwarden.png
+            description: Start or stop
+            icon: mdi-robot-outline-#cbd5e1
+        - Headplane:
+            href: https://headplane.halo.fabseit.net
+            description: VPN clients
+            icon: tailscale-light.png
             namespace: halo
-            app: bitwarden
-            podSelector: app=bitwarden
+            app: headplane
+            podSelector: app=headplane
+        - Architecture:
+            href: https://architecture.halo.fabseit.net
+            description: Cluster diagrams
+            icon: mdi-sitemap-#cbd5e1
 
-  bookmarks.yaml: |
-    - Network:
-        - FritzBox:
-            - href: http://192.168.8.1
-              icon: fritzbox.png
+  bookmarks.yaml: ""
