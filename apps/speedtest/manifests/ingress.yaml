@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: speedtest
   namespace: halo
+  annotations:
+    cert-manager.io/cluster-issuer: cloudflare-clusterissuer-prod
 spec:
   ingressClassName: nginx
   # Reachable as both speedtest.halo.fabseit.net and speedtest.fabseit.net. The

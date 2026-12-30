@@ -4,6 +4,7 @@ metadata:
   name: paperless-ingress
   namespace: halo
   annotations:
+    cert-manager.io/cluster-issuer: cloudflare-clusterissuer-prod
     nginx.ingress.kubernetes.io/proxy-body-size: "100m"
     # Already the nginx default. Traefik only enforces proxy-body-size when
     # request buffering is on.

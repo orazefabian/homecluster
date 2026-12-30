@@ -4,6 +4,7 @@ metadata:
   name: dober-dan-ingress
   namespace: halo
   annotations:
+    cert-manager.io/cluster-issuer: cloudflare-clusterissuer-prod
     # Speech recordings. The app caps one at 10 MB; the nginx default of 1 MB
     # would reject them first.
     nginx.ingress.kubernetes.io/proxy-body-size: "12m"

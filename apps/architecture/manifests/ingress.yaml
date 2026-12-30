@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: architecture
   namespace: halo
+  annotations:
+    cert-manager.io/cluster-issuer: cloudflare-clusterissuer-prod
 spec:
   ingressClassName: nginx
   # Reachable as both architecture.halo.fabseit.net and architecture.fabseit.net. The
