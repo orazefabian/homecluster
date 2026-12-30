@@ -1,0 +1,31 @@
+# One certificate per hostname, unlike the other apps: headplane.fabseit.net
+# redirects to headplane.halo.fabseit.net, and with a shared certificate the
+# browser may reuse the HTTP/2 connection for the second host, which Traefik
+# answers with 421 (https://github.com/traefik/traefik/issues/14394).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: headplane-halo-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: headplane-halo-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "headplane.halo.fabseit.net"
+  dnsNames:
+    - "headplane.halo.fabseit.net"
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: headplane-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: headplane-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "headplane.fabseit.net"
+  dnsNames:
+    - "headplane.fabseit.net"

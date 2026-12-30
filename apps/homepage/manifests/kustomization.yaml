@@ -8,6 +8,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+  - certificate.yaml
   - externalsecret.yaml
 
 # Generate the background image ConfigMap from the real binary file so the repo

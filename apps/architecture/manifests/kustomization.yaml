@@ -7,6 +7,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+  - certificate.yaml
 
 # One ConfigMap per page: each rendered diagram is ~810 KB and a ConfigMap is
 # capped at 1 MiB. The name-suffix hash is kept on purpose — any change to a

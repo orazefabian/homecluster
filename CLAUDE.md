@@ -70,7 +70,9 @@ Peers are managed only by the `PEERS` env var of `apps/wireguard/manifests/deplo
 
 cert-manager with two ClusterIssuers (prod + staging), both using Cloudflare DNS-01 challenge.
 
-Wildcard certificates issued per namespace:
+Every app has its own certificate (`certificate.yaml` next to its `ingress.yaml`, named `<host>-fabseit-net-prod`, secret `…-prod-tls`) covering `<host>.halo.fabseit.net` + `<host>.fabseit.net`. Don't share certificates or use a wildcard across apps: browsers then reuse one HTTP/2 connection for several hosts, which Traefik answers with 421 (traefik/traefik#14394). Headplane has one per hostname because it redirects between them.
+
+Older certificates (the `halo` wildcard is only kept until the Traefik migration, #175, is done):
 - `halo` namespace: `*.halo.fabseit.net` + `*.fabseit.net` → secret `local-fabseit-net-prod-tls`
 - `argocd` namespace: `argocd.halo.fabseit.net` → secret `local-fabseit-net-argocd-prod-tls`
 - `longhorn-system`: `longhorn.halo.fabseit.net` → its own secret

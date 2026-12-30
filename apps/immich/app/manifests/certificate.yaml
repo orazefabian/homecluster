@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: immich-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: immich-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "immich.halo.fabseit.net"
+  dnsNames:
+    - "immich.halo.fabseit.net"
+    - "immich.fabseit.net"

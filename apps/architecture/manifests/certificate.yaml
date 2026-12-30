@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: architecture-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: architecture-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "architecture.halo.fabseit.net"
+  dnsNames:
+    - "architecture.halo.fabseit.net"
+    - "architecture.fabseit.net"

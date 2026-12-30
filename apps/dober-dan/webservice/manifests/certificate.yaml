@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: dober-dan-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: dober-dan-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "dober-dan.halo.fabseit.net"
+  dnsNames:
+    - "dober-dan.halo.fabseit.net"
+    - "dober-dan.fabseit.net"

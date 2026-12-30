@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: n8n-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: n8n-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "n8n.halo.fabseit.net"
+  dnsNames:
+    - "n8n.halo.fabseit.net"
+    - "n8n.fabseit.net"

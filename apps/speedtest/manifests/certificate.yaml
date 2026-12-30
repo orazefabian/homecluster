@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: speedtest-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: speedtest-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "speedtest.halo.fabseit.net"
+  dnsNames:
+    - "speedtest.halo.fabseit.net"
+    - "speedtest.fabseit.net"

@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: uptime-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: uptime-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "uptime.halo.fabseit.net"
+  dnsNames:
+    - "uptime.halo.fabseit.net"
+    - "uptime.fabseit.net"

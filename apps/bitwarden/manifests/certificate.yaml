@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bitwarden-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: bitwarden-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "bitwarden.halo.fabseit.net"
+  dnsNames:
+    - "bitwarden.halo.fabseit.net"
+    - "bitwarden.fabseit.net"

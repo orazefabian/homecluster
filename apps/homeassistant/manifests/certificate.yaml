@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: homeassistant-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: homeassistant-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "homeassistant.halo.fabseit.net"
+  dnsNames:
+    - "homeassistant.halo.fabseit.net"
+    - "homeassistant.fabseit.net"

@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: dashboard-fabseit-net-prod
+  namespace: halo
+spec:
+  secretName: dashboard-fabseit-net-prod-tls
+  issuerRef:
+    name: cloudflare-clusterissuer-prod
+    kind: ClusterIssuer
+  commonName: "dashboard.halo.fabseit.net"
+  dnsNames:
+    - "dashboard.halo.fabseit.net"
+    - "dashboard.fabseit.net"
