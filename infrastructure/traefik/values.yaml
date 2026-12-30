@@ -9,6 +9,9 @@
 # (GHSA-h7j7-gm2j-mq6j).
 traefik:
   fullnameOverride: traefik
+  # Must equal the ArgoCD Application name: ArgoCD overwrites this label on every
+  # resource, and the ServiceMonitor would otherwise not find its Service.
+  instanceLabelOverride: traefik-helm
 
   providers:
     kubernetesIngressNGINX:
