@@ -52,6 +52,10 @@ Client → FritzBox (192.168.8.1) → Pi-hole (192.168.8.53) → Cloudflare / up
 - FritzBox upstream DNS is set to Pi-hole (`192.168.8.53`) with `9.9.9.9` as fallback.
 - **DNS rebind protection exception**: `fabseit.net` must be whitelisted in FritzBox (Heimnetz → Netzwerk → DNS-Rebind-Schutz). Without it, FritzBox blocks responses where a public domain resolves to a private IP.
 
+### Resolution chain (pods)
+
+CoreDNS (shipped and owned by k3s) sends `fabseit.net` to Pi-hole, with the FritzBox as fallback, through the ConfigMap in `infrastructure/coredns/`. Everything else goes to the node's resolvers in random order. One of them is `1.1.1.1`, which doesn't know the internal names. cert-manager bypasses CoreDNS and uses public resolvers for DNS-01.
+
 ### Headscale (Tailscale-compatible VPN)
 
 Configured at `apps/headscale/server/manifests/configmap.yaml`:
