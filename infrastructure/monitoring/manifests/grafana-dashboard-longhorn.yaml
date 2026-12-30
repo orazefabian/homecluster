@@ -292,7 +292,7 @@ data:
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "description": "Age of the least recent successful backup among attached volumes. Detached leftovers are excluded here but still listed in 'Time since last backup'.",
+          "description": "Age of the least recent successful backup among attached volumes. Detached leftovers are excluded here but still listed in 'Time since last backup'. Prometheus, Alertmanager and claude-auth (Claude sessions) are deliberately excluded.",
           "gridPos": {
             "h": 4,
             "w": 6,
@@ -305,7 +305,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "max(time() - (longhorn_volume_last_backup_at > 0) and on (volume) (longhorn_volume_state{state=\"attached\"} == 1))",
+              "expr": "max(time() - (longhorn_volume_last_backup_at{pvc!~\"prometheus-.*|alertmanager-.*|claude-auth\"} > 0) and on (volume) (longhorn_volume_state{state=\"attached\"} == 1))",
               "legendFormat": "",
               "refId": "A",
               "instant": true,
@@ -1143,7 +1143,7 @@ data:
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "description": "Weekly groups should stay under ~8 days; monthly-S3-only volumes will show older.",
+          "description": "Weekly groups should stay under ~8 days; monthly-S3-only volumes will show older. Prometheus, Alertmanager and claude-auth (Claude sessions) are deliberately excluded.",
           "gridPos": {
             "h": 12,
             "w": 12,
@@ -1156,7 +1156,7 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "max by (pvc) (time() - (longhorn_volume_last_backup_at{pvc=~\"$pvc\", pvc_namespace=~\"$namespace\"} > 0))",
+              "expr": "max by (pvc) (time() - (longhorn_volume_last_backup_at{pvc=~\"$pvc\", pvc!~\"prometheus-.*|alertmanager-.*|claude-auth\", pvc_namespace=~\"$namespace\"} > 0))",
               "legendFormat": "{{pvc}}",
               "refId": "A",
               "instant": true,

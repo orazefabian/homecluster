@@ -211,10 +211,11 @@ spec:
               then delete the failed backup.
         - alert: LonghornBackupStale
           # Every backed-up volume is in a weekly group (Tue or Sat). Prometheus
-          # and Alertmanager PVCs are deliberately never backed up.
+          # and Alertmanager PVCs and claude-auth (Claude sessions) are
+          # deliberately never backed up.
           expr: >-
             max by (pvc_namespace, pvc, volume) (
-              (time() - longhorn_volume_last_backup_at{pvc!~"prometheus-.*|alertmanager-.*"})
+              (time() - longhorn_volume_last_backup_at{pvc!~"prometheus-.*|alertmanager-.*|claude-auth"})
               and longhorn_volume_last_backup_at > 0
             ) > 9 * 86400
           for: 1h

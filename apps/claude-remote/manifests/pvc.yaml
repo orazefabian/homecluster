@@ -3,12 +3,18 @@
 # and ~/.claude.json. RWO also enforces one session at a time. 10 Gi: the
 # native binary is ~250 MB and the installer keeps a staging copy plus old
 # versions (1 Gi filled up on the first install). Not backed up:
-# losing it only means logging in again.
+# losing it only means logging in again. The "trim" group (weekly
+# filesystem-trim) keeps Longhorn from adding the volume to the "default"
+# backup group; the "source" label makes Longhorn sync these labels from the
+# PVC to the already existing volume.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: claude-auth
   namespace: claude-sessions
+  labels:
+    recurring-job.longhorn.io/source: "enabled"
+    recurring-job-group.longhorn.io/trim: "enabled"
 spec:
   accessModes:
     - ReadWriteOnce

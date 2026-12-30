@@ -30,7 +30,7 @@ spec:
   labels: {}
   parameters: {}
 ---
-# Volumes that are NOT backed up (Prometheus TSDB, Alertmanager: regenerable).
+# Volumes that are NOT backed up (Prometheus TSDB, Alertmanager, claude-auth).
 # Two jobs in one: a volume without any recurring-job label is silently put
 # into the "default" group (= weekly backups), so these volumes need a job;
 # and Prometheus rewrites/deletes its blocks constantly, which Longhorn only
