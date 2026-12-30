@@ -13,8 +13,8 @@
     { "id": "remote", "type": "external", "label": "Remote Devices", "sublabel": "away from home", "pos": [40, 470], "size": [170, 64] },
     { "id": "pihole", "type": "backend", "label": "Pi-hole", "sublabel": "DNS 192.168.8.53", "pos": [300, 60], "size": [170, 64], "tag": "*.fabseit.net → .30" },
     { "id": "ddclient", "type": "backend", "label": "DDClient", "sublabel": "dynamic DNS", "pos": [800, 60], "size": [170, 64] },
-    { "id": "ingress", "type": "cloud", "label": "ingress-nginx", "sublabel": "MetalLB 192.168.8.30", "pos": [550, 240], "size": [170, 64] },
-    { "id": "certmgr", "type": "security", "label": "cert-manager", "sublabel": "wildcard *.fabseit.net", "pos": [800, 240], "size": [170, 64] },
+    { "id": "ingress", "type": "cloud", "label": "Traefik", "sublabel": "MetalLB 192.168.8.30", "pos": [550, 240], "size": [170, 64] },
+    { "id": "certmgr", "type": "security", "label": "cert-manager", "sublabel": "one cert per app", "pos": [800, 240], "size": [170, 64] },
     { "id": "wg", "type": "security", "label": "WireGuard", "sublabel": ".8.51 UDP 51820", "pos": [300, 400], "size": [170, 64], "tag": "DNS DNAT → .53" },
     { "id": "headscale", "type": "security", "label": "Headscale", "sublabel": "vpn.fabseit.net", "pos": [300, 540], "size": [170, 64], "tag": "UI: Headplane" },
     { "id": "router", "type": "backend", "label": "Subnet Router", "sublabel": "tailscale · .8.0/24", "pos": [550, 540], "size": [170, 64] },
@@ -37,7 +37,7 @@
     { "id": "router-ingress", "from": "router", "to": "ingress", "label": "subnet route", "variant": "dashed" }
   ],
   "cards": [
-    { "dot": "cyan", "title": "IP layout", "items": [".30 ingress · .36 HA · .50 Samba", ".51 WireGuard · .53 Pi-hole", "MetalLB L2 pool .30–.80"] },
+    { "dot": "cyan", "title": "IP layout", "items": [".30 Traefik · .36 HA · .50 Samba", ".51 WireGuard · .53 Pi-hole", ".39 ingress-nginx (rollback standby)", "MetalLB L2 pool .30–.80"] },
     { "dot": "emerald", "title": "Local DNS (in git)", "items": ["*(.halo).fabseit.net → .30 ingress", "vpn.fabseit.net resolved upstream", "*.home A records via FTLCONF_dns_hosts"] },
     { "dot": "rose", "title": "VPN choice", "items": ["WireGuard: full tunnel, DNS via DNAT", "Headscale: override_local_dns + split DNS"] }
   ]

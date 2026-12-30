@@ -9,7 +9,7 @@
   },
   "components": [
     { "id": "lan", "type": "frontend", "label": "LAN Clients", "sublabel": "192.168.8.0/24", "pos": [40, 40], "size": [170, 64] },
-    { "id": "ingress", "type": "cloud", "label": "ingress-nginx", "sublabel": "192.168.8.30 · TLS", "pos": [500, 40], "size": [200, 64] },
+    { "id": "ingress", "type": "cloud", "label": "Traefik", "sublabel": "192.168.8.30 · TLS", "pos": [500, 40], "size": [200, 64] },
     { "id": "n8n", "type": "backend", "label": "n8n", "sublabel": "2.33.3 · workflows", "pos": [230, 200], "size": [170, 64] },
     { "id": "dd-web", "type": "frontend", "label": "Dober dan", "sublabel": "Next.js app 0.2.0", "pos": [430, 200], "size": [190, 64] },
     { "id": "homepage", "type": "frontend", "label": "Homepage", "sublabel": "v1.13.2 · dashboard", "pos": [650, 200], "size": [170, 64] },
