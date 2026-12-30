@@ -11,6 +11,45 @@ spec:
     - host: headplane.halo.fabseit.net
       http: &http
         paths:
+          # Headplane serves everything below /admin.
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: headplane
+                port:
+                  number: 3000
+    - host: headplane.fabseit.net
+      http: *http
+  tls:
+    - hosts:
+        - headplane.halo.fabseit.net
+      secretName: headplane-halo-fabseit-net-prod-tls
+    - hosts:
+        - headplane.fabseit.net
+      secretName: headplane-fabseit-net-prod-tls
+---
+# Everything outside /admin goes to /admin. Prefix, not Exact: Traefik's NGINX
+# provider ranks an Exact "/" below a Prefix "/" on the same host
+# (https://github.com/traefik/traefik/issues/14339).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: headplane-root-redirect
+  namespace: halo
+  annotations:
+    nginx.ingress.kubernetes.io/permanent-redirect: https://headplane.halo.fabseit.net/admin
+    # After the headplane Ingress: the ingress-nginx webhook rejects two
+    # Ingresses claiming the same host and path.
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  ingressClassName: nginx
+  # Reachable as both headplane.halo.fabseit.net and headplane.fabseit.net. The
+  # anchor keeps a single backend definition for the two hosts.
+  rules:
+    - host: headplane.halo.fabseit.net
+      http: &http
+        paths:
           - path: /
             pathType: Prefix
             backend:
@@ -23,35 +62,7 @@ spec:
   tls:
     - hosts:
         - headplane.halo.fabseit.net
-        - headplane.fabseit.net
-      secretName: local-fabseit-net-prod-tls
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: headplane-root-redirect
-  namespace: halo
-  annotations:
-    nginx.ingress.kubernetes.io/permanent-redirect: https://headplane.halo.fabseit.net/admin
-spec:
-  ingressClassName: nginx
-  # Reachable as both headplane.halo.fabseit.net and headplane.fabseit.net. The
-  # anchor keeps a single backend definition for the two hosts.
-  rules:
-    - host: headplane.halo.fabseit.net
-      http: &http
-        paths:
-          - path: /
-            pathType: Exact
-            backend:
-              service:
-                name: headplane
-                port:
-                  number: 3000
-    - host: headplane.fabseit.net
-      http: *http
-  tls:
+      secretName: headplane-halo-fabseit-net-prod-tls
     - hosts:
-        - headplane.halo.fabseit.net
         - headplane.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: headplane-fabseit-net-prod-tls

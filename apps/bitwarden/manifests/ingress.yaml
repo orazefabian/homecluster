@@ -24,4 +24,4 @@ spec:
     - hosts:
         - bitwarden.halo.fabseit.net
         - bitwarden.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: bitwarden-fabseit-net-prod-tls

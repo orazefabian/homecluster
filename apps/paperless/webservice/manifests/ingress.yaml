@@ -5,6 +5,9 @@ metadata:
   namespace: halo
   annotations:
     nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    # Already the nginx default. Traefik only enforces proxy-body-size when
+    # request buffering is on.
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "on"
 spec:
   ingressClassName: nginx
   # Reachable as both paperless.halo.fabseit.net and paperless.fabseit.net. The
@@ -26,4 +29,4 @@ spec:
     - hosts:
         - paperless.halo.fabseit.net
         - paperless.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: paperless-fabseit-net-prod-tls

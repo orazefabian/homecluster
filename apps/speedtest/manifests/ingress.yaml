@@ -24,4 +24,4 @@ spec:
     - hosts:
         - speedtest.halo.fabseit.net
         - speedtest.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: speedtest-fabseit-net-prod-tls

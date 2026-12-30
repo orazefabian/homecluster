@@ -7,6 +7,9 @@ metadata:
     # Speech recordings. The app caps one at 10 MB; the nginx default of 1 MB
     # would reject them first.
     nginx.ingress.kubernetes.io/proxy-body-size: "12m"
+    # Already the nginx default. Traefik only enforces proxy-body-size when
+    # request buffering is on.
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "on"
     # Whisper on arm64 takes its time over a phrase.
     nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
 spec:
@@ -30,4 +33,4 @@ spec:
     - hosts:
         - dober-dan.halo.fabseit.net
         - dober-dan.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: dober-dan-fabseit-net-prod-tls

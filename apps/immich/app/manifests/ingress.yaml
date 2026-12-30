@@ -28,4 +28,4 @@ spec:
     - hosts:
         - immich.halo.fabseit.net
         - immich.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: immich-fabseit-net-prod-tls

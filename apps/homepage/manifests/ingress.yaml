@@ -24,4 +24,4 @@ spec:
     - hosts:
         - dashboard.halo.fabseit.net
         - dashboard.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: dashboard-fabseit-net-prod-tls

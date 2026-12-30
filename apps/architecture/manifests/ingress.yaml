@@ -24,4 +24,4 @@ spec:
     - hosts:
         - architecture.halo.fabseit.net
         - architecture.fabseit.net
-      secretName: local-fabseit-net-prod-tls
+      secretName: architecture-fabseit-net-prod-tls
