@@ -46,6 +46,10 @@ The configuration is now split into multiple files for better organization and p
      raw resource ("could not find kustomize.config.k8s.io/Kustomization")
    - No `directory:` block, plus `ServerSideApply=true` for the large ConfigMaps
 
+7. **argocd-traefik-helm.yaml**
+   - Traefik Helm chart; separate from the Helm ApplicationSet because it sets
+     `skipCrds` (the CRD provider is disabled)
+
 ### ArgoCD's Own Config
 
 6. **argocd-cm.yaml** / **argocd-rbac-cm.yaml**
