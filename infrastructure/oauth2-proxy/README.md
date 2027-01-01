@@ -4,7 +4,7 @@ Protects the **Longhorn UI** (`longhorn.halo.fabseit.net`, `longhorn.fabseit.net
 of its own and can delete volumes and backups.
 
 ```
-browser ─► ingress-nginx ─auth_request─► oauth2-proxy /oauth2/auth  (checks the session cookie)
+browser ─► Traefik ─ForwardAuth─► oauth2-proxy /oauth2/auth  (checks the session cookie)
               │  202 → proxy to longhorn-frontend
               └  401 → redirect to https://<host>/oauth2/sign_in    (username/password form)
 ```

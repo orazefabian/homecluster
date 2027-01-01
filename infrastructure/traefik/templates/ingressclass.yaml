@@ -1,0 +1,12 @@
+# Every Ingress uses this class and the kubernetesIngressNGINX provider only
+# serves Ingresses whose class has this controller. Deleting it takes all hosts
+# offline, hence Prune=false. Not the subchart's ingressClass: that one is tied
+# to Traefik's own controller name.
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: nginx
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  controller: k8s.io/ingress-nginx

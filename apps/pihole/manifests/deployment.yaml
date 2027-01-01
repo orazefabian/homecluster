@@ -52,7 +52,7 @@ spec:
             - name: FTLCONF_dns_hosts
               value: "192.168.8.99 nas.home;192.168.8.50 data.home;192.168.8.1 fritz.box;192.168.8.98 raspi.home"
             # Every *.fabseit.net name (incl. *.halo.fabseit.net) goes to the
-            # ingress-nginx LB, so new apps need no DNS entry. vpn.fabseit.net
+            # Traefik LB, so new apps need no DNS entry. vpn.fabseit.net
             # is excluded and resolved upstream: Headscale terminates its own
             # TLS and WireGuard is UDP, neither goes through the ingress.
             # rc-explorer.fabseit.net is hosted on Vercel (Cloudflare CNAME),

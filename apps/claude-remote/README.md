@@ -67,7 +67,7 @@ claude.ai cannot start anything on the cluster itself: Remote Control only lists
    through a PR.
 3. **The Longhorn API is closed for everyone** (`infrastructure/longhorn/manifests/networkpolicy-api.yaml`).
    `longhorn-manager:9500` only accepts `longhorn-system` and Prometheus, and `longhorn-ui` only accepts
-   ingress-nginx. The UI sits behind an oauth2-proxy login (`infrastructure/oauth2-proxy/`).
+   Traefik. The UI sits behind an oauth2-proxy login (`infrastructure/oauth2-proxy/`).
 
 Known residual risks (in-cluster guardrails only, no off-cluster lock):
 - A workload in `halo` could talk NFS to halo-8 directly if its exports allow unprivileged source ports

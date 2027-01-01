@@ -38,7 +38,7 @@ spec:
         app: bitwarden-cli
     spec:
       # The CLI refuses plain-HTTP servers, so it talks to Vaultwarden through
-      # ingress-nginx with the real wildcard cert. Pin the name to the fixed
+      # Traefik with the real certificate. Pin the name to the fixed
       # ingress VIP so this does not depend on Pi-hole/FritzBox DNS — Pi-hole's
       # own secret comes from here, which would be a loop during recovery.
       hostAliases:

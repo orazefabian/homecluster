@@ -139,9 +139,9 @@ Vaultwarden runs inside the cluster, so it has to come back before anything else
 Your Bitwarden desktop/mobile apps keep an offline copy of the vault, so the values below stay readable
 while the cluster is down.
 
-1. k3s → ArgoCD → MetalLB, ingress-nginx, Longhorn (none of these need synced secrets).
+1. k3s → ArgoCD → MetalLB, Traefik, Longhorn (none of these need synced secrets).
 2. Hand-apply what Vaultwarden's own restore path needs (values from your Bitwarden app):
-   - `cert-manager/cloudflare-api-token-secret`: without it there's no wildcard cert, ingress serves a
+   - `cert-manager/cloudflare-api-token-secret`: without it there are no certificates, ingress serves a
      self-signed cert, and the bridge (which requires HTTPS) can't log in.
    - `longhorn-system/hetzner-s3-credentials`: only if restoring from S3 because the NFS backups on halo-8 are gone too.
 3. Restore `bitwarden-pvc` from the latest Longhorn backup (NFS, otherwise S3) and let `bitwarden-app` start.

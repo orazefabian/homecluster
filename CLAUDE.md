@@ -6,15 +6,15 @@ GitOps repository for a k3s home cluster managed via ArgoCD. All workloads live 
 
 ```
 apps/          # Application manifests (Deployments, Services, Ingresses, PVCs)
-infrastructure/ # Cluster infrastructure (ArgoCD, MetalLB, Longhorn, cert-manager, ingress-nginx, ...)
+infrastructure/ # Cluster infrastructure (ArgoCD, MetalLB, Longhorn, cert-manager, Traefik, ...)
 helper/        # Utility scripts (e.g. restore-manifests)
 ```
 
 ArgoCD watches this repo and auto-syncs everything. Two ApplicationSets:
 - **manifest-based** (`argocd-manifests-applicationset.yaml`): plain YAML apps and infra
-- **Helm-based** (`argocd-helm-applicationset.yaml`): cert-manager, ingress-nginx, longhorn, metallb, monitoring, external-secrets
+- **Helm-based** (`argocd-helm-applicationset.yaml`): cert-manager, longhorn, metallb, monitoring, external-secrets
 
-Traefik is its own Application (`argocd-traefik-helm.yaml`) because it needs `skipCrds`.
+Traefik is its own Application (`argocd-traefik-helm.yaml`) because it needs `skipCrds`. It serves `ingressClassName: nginx` Ingresses including their `nginx.ingress.kubernetes.io/*` annotations. It also owns the IngressClass `nginx` (`infrastructure/traefik/templates/ingressclass.yaml`); deleting that takes every host offline.
 
 ServerSideApply is enabled cluster-wide to handle oversized CRD annotations (kube-prometheus-stack hits the 262 KB annotation limit without it). Prune is disabled to prevent accidental deletions.
 
@@ -26,7 +26,6 @@ ServerSideApply is enabled cluster-wide to handle oversized CRD annotations (kub
 |----|------|
 | `192.168.8.1` | FritzBox router / DHCP / DNS relay |
 | `192.168.8.30` | Traefik LoadBalancer (all HTTP/HTTPS ingress) |
-| `192.168.8.39` | ingress-nginx LoadBalancer (standby for rollback until it is removed, see #175) |
 | `192.168.8.36` | Home Assistant direct LoadBalancer (port 8123) |
 | `192.168.8.51` | WireGuard VPN (UDP 51820) |
 | `192.168.8.53` | Pi-hole DNS (TCP/UDP 53) |
@@ -79,8 +78,7 @@ cert-manager with two ClusterIssuers (prod + staging), both using Cloudflare DNS
 
 Every app has its own certificate, created and renewed by cert-manager from the Ingress: annotation `cert-manager.io/cluster-issuer: cloudflare-clusterissuer-prod` plus `tls.secretName: <host>-fabseit-net-prod-tls`. No `certificate.yaml` needed. Don't share certificates or use a wildcard across apps: browsers then reuse one HTTP/2 connection for several hosts, which Traefik answers with 421 (traefik/traefik#14394). Headplane has one per hostname because it redirects between them.
 
-Declared as explicit `Certificate` resources (the `halo` wildcard is only kept until the Traefik migration, #175, is done):
-- `halo` namespace: `*.halo.fabseit.net` + `*.fabseit.net` → secret `local-fabseit-net-prod-tls`
+Declared as explicit `Certificate` resources:
 - `argocd` namespace: `argocd.halo.fabseit.net` → secret `local-fabseit-net-argocd-prod-tls`
 - `longhorn-system`: `longhorn.halo.fabseit.net` → its own secret
 
@@ -92,7 +90,7 @@ All PVCs use `storageClassName: longhorn` and `accessModes: ReadWriteOnce`.
 
 **Important**: Because PVCs are RWO, all Deployments that have persistent storage use `strategy: Recreate` (not RollingUpdate). A rolling update would try to schedule a new pod before the old one releases the volume.
 
-**Replica placement**: only halo-1 and halo-2 have a schedulable Longhorn disk (NVMe at `/mnt/nvme-storage`), so with 2 replicas every volume has exactly one replica on each. A pod on halo-0 or halo-8 has no local replica and does all I/O over 1 GbE (writes leave the node twice). The v1 engine round-robins reads across replicas, so `dataLocality` changes nothing here — node placement is the lever. Storage-heavy workloads (Immich, Paperless, Samba) therefore carry a required `nodeAffinity` on `kubernetes.io/hostname` in `[halo-1, halo-2]`. Prometheus and Alertmanager instead must avoid halo-0 (control plane, no fan) and only *prefer* halo-1/halo-2, so halo-8 remains a fallback. Longhorn volume metrics are scraped by Prometheus; see the "Longhorn / Volumes" Grafana dashboard. Longhorn's API has no auth, so `networkpolicy-api.yaml` limits `longhorn-manager:9500` to `longhorn-system` + Prometheus and `longhorn-ui` to ingress-nginx; the UI ingress requires a login through oauth2-proxy (`infrastructure/oauth2-proxy/`, cookie session; plain basic auth broke on iOS Safari, which never sends it on the UI's WebSockets).
+**Replica placement**: only halo-1 and halo-2 have a schedulable Longhorn disk (NVMe at `/mnt/nvme-storage`), so with 2 replicas every volume has exactly one replica on each. A pod on halo-0 or halo-8 has no local replica and does all I/O over 1 GbE (writes leave the node twice). The v1 engine round-robins reads across replicas, so `dataLocality` changes nothing here — node placement is the lever. Storage-heavy workloads (Immich, Paperless, Samba) therefore carry a required `nodeAffinity` on `kubernetes.io/hostname` in `[halo-1, halo-2]`. Prometheus and Alertmanager instead must avoid halo-0 (control plane, no fan) and only *prefer* halo-1/halo-2, so halo-8 remains a fallback. Longhorn volume metrics are scraped by Prometheus; see the "Longhorn / Volumes" Grafana dashboard. Longhorn's API has no auth, so `networkpolicy-api.yaml` limits `longhorn-manager:9500` to `longhorn-system` + Prometheus and `longhorn-ui` to Traefik; the UI ingress requires a login through oauth2-proxy (`infrastructure/oauth2-proxy/`, cookie session; plain basic auth broke on iOS Safari, which never sends it on the UI's WebSockets).
 
 ### Backup schedule
 
@@ -128,7 +126,7 @@ All in namespace `halo`.
 | n8n | `n8n.halo.fabseit.net`, `n8n.fabseit.net` | Workflow automation. Separate Postgres deployment. |
 | Bitwarden | `bitwarden.halo.fabseit.net`, `bitwarden.fabseit.net` | Password manager. |
 | Homepage | `dashboard.halo.fabseit.net`, `dashboard.fabseit.net` | App dashboard. |
-| Headscale | `vpn.fabseit.net` | Self-hosted Tailscale control plane. TLS handled directly by headscale (Let's Encrypt HTTP-01), not via ingress-nginx. |
+| Headscale | `vpn.fabseit.net` | Self-hosted Tailscale control plane. TLS handled directly by headscale (Let's Encrypt HTTP-01), not via Traefik. |
 | Headplane | `headplane.halo.fabseit.net` | Headscale web UI. |
 | WireGuard | `192.168.8.51:51820` (UDP) | VPN. Pinned away from `halo-8` node. Peers declared in deployment env `PEERS` (see WireGuard VPN above). |
 | Filebrowser | `filebrowser.halo.fabseit.net` | Web file manager. |
@@ -157,7 +155,6 @@ All in namespace `halo`.
 |--------|-----------|---------|
 | `bitwarden-cli` | `external-secrets` | Bootstrap: Vaultwarden login for the ESO bridge (hand-applied) |
 | `regcred` | `halo` | Image pull secret |
-| `local-fabseit-net-prod-tls` | `halo` | Wildcard TLS cert (cert-manager) |
 | `cloudflare-api-token-secret` | `cert-manager` | Cloudflare DNS-01 token |
 | `hetzner-s3-credentials` | `longhorn-system` | S3 backup credentials |
 | `alertmanager-notifications` | `monitoring` | Discord webhook + healthchecks.io ping URL for Alertmanager |

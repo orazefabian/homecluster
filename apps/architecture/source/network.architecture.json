@@ -37,7 +37,7 @@
     { "id": "router-ingress", "from": "router", "to": "ingress", "label": "subnet route", "variant": "dashed" }
   ],
   "cards": [
-    { "dot": "cyan", "title": "IP layout", "items": [".30 Traefik · .36 HA · .50 Samba", ".51 WireGuard · .53 Pi-hole", ".39 ingress-nginx (rollback standby)", "MetalLB L2 pool .30–.80"] },
+    { "dot": "cyan", "title": "IP layout", "items": [".30 Traefik · .36 HA · .50 Samba", ".51 WireGuard · .53 Pi-hole", "MetalLB L2 pool .30–.80"] },
     { "dot": "emerald", "title": "Local DNS (in git)", "items": ["*(.halo).fabseit.net → .30 ingress", "vpn.fabseit.net resolved upstream", "Pods: CoreDNS → Pi-hole for fabseit.net", "*.home A records via FTLCONF_dns_hosts"] },
     { "dot": "rose", "title": "VPN choice", "items": ["WireGuard: full tunnel, DNS via DNAT", "Headscale: override_local_dns + split DNS"] }
   ]

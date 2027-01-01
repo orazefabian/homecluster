@@ -20,10 +20,6 @@ spec:
             chartPath: ./infrastructure/cert-manager
             namespace: cert-manager
             valuesFile: values.yaml
-          - name: ingress-nginx-helm
-            chartPath: ./infrastructure/ingress-nginx
-            namespace: ingress-nginx
-            valuesFile: values.yaml
           - name: longhorn-helm
             chartPath: ./infrastructure/longhorn
             namespace: longhorn-system
