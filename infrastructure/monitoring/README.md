@@ -42,7 +42,7 @@ https://monitoring.halo.fabseit.net
 
 The ingress is configured with:
 - TLS certificate issued by cert-manager using Let's Encrypt
-- nginx ingress controller
+- Traefik as ingress controller
 
 ### Via Port-Forward (Alternative)
 

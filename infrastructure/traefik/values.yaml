@@ -20,10 +20,9 @@ traefik:
       controllerClass: k8s.io/ingress-nginx
       # An ExternalName Service could route around the Longhorn NetworkPolicy.
       disableSvcExternalName: true
-      # Off while ingress-nginx runs in parallel: both would keep overwriting
-      # the Ingress status. Turn on when ingress-nginx is removed.
+      # Writes the Service IP (.30) into the Ingress status.
       publishService:
-        enabled: false
+        enabled: true
     # Only the provider above. No IngressRoute/Middleware objects are read, so
     # nobody can add a route that skips the Longhorn login.
     kubernetesCRD:
@@ -35,13 +34,13 @@ traefik:
       content:
         http:
           middlewares:
-            # Same header ingress-nginx sends on every HTTPS response.
+            # Sent on every HTTPS response.
             hsts:
               headers:
                 stsSeconds: 31536000
                 stsIncludeSubdomains: true
 
-  # The Ingresses use the existing `nginx` class.
+  # The Ingresses use the `nginx` class from templates/ingressclass.yaml.
   ingressClass:
     enabled: false
   api:

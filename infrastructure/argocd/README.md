@@ -20,7 +20,6 @@ The configuration is now split into multiple files for better organization and p
    - Uses ArgoCD's `helm` source type for proper Helm integration
    - Includes:
      - cert-manager (Helm chart)
-     - ingress-nginx (Helm chart)
      - longhorn (Helm chart)
 
 ### Individual Applications

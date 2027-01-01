@@ -1,5 +1,5 @@
 # Cookie-based login in front of UIs that have no auth of their own (today:
-# Longhorn). ingress-nginx asks /oauth2/auth before every request
+# Longhorn). Traefik asks /oauth2/auth before every request
 # (auth-url annotation); without a valid session cookie the browser is sent
 # to /oauth2/sign_in. Replaces plain basic auth because iOS Safari/WebKit
 # never sends basic-auth credentials on WebSocket upgrades, so the Longhorn
@@ -42,7 +42,7 @@ spec:
           args:
             - --http-address=0.0.0.0:4180
             - --reverse-proxy=true
-            # Auth-only: nginx proxies the real app, never oauth2-proxy.
+            # Auth-only: Traefik proxies the real app, never oauth2-proxy.
             - --upstream=static://202
             - --provider=google
             - --client-id=unused

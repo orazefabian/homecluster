@@ -1,6 +1,6 @@
 # Longhorn's REST API (longhorn-manager :9500, proxied by longhorn-ui) has no
 # authentication: anything that reaches it can delete volumes and backups.
-# Close it to everything except Longhorn itself, ingress-nginx/Traefik (UI, behind
+# Close it to everything except Longhorn itself, Traefik (UI, behind
 # the oauth2-proxy login) and Prometheus (metrics scrape). Primarily the last line of
 # defence for on-demand Claude sessions (apps/claude-remote), but it applies
 # to every pod in the cluster.
@@ -53,9 +53,6 @@ spec:
   ingress:
     - from:
         - podSelector: {}
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: ingress-nginx
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: traefik

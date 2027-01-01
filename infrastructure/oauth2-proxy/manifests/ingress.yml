@@ -1,5 +1,5 @@
 # Serves /oauth2/* (sign-in form, auth check) on each protected host, so the
-# session cookie is set host-only on that host. ingress-nginx merges this with
+# session cookie is set host-only on that host. Traefik merges this with
 # the app's own Ingress for the same host.
 #
 # To protect another app:

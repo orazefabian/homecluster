@@ -44,9 +44,6 @@ metadata:
   namespace: halo
   annotations:
     nginx.ingress.kubernetes.io/permanent-redirect: https://headplane.halo.fabseit.net/admin
-    # After the headplane Ingress: the ingress-nginx webhook rejects two
-    # Ingresses claiming the same host and path.
-    argocd.argoproj.io/sync-wave: "1"
 spec:
   ingressClassName: nginx
   # Reachable as both headplane.halo.fabseit.net and headplane.fabseit.net. The

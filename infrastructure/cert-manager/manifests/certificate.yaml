@@ -2,38 +2,6 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: local-fabseit-net-prod
-  namespace: halo
-spec:
-  secretName: local-fabseit-net-prod-tls
-  issuerRef:
-    name: cloudflare-clusterissuer-prod
-    kind: ClusterIssuer
-  commonName: "*.halo.fabseit.net"
-  dnsNames:
-    - "*.halo.fabseit.net"
-    - "*.fabseit.net"
-
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: local-fabseit-net-dev
-  namespace: halo
-spec:
-  secretName: local-fabseit-net-dev-tls
-  issuerRef:
-    name: cloudflare-clusterissuer-dev
-    kind: ClusterIssuer
-  commonName: "*.halo.fabseit.net"
-  dnsNames:
-    - "*.halo.fabseit.net"
-    - "*.fabseit.net"
-
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: local-fabseit-net-prod
   namespace: argocd
 spec:
   secretName: local-fabseit-net-argocd-prod-tls
@@ -44,4 +12,3 @@ spec:
   dnsNames:
     - "argocd.halo.fabseit.net"
     - "argocd.fabseit.net"
-
