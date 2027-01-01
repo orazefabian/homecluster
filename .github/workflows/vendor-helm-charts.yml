@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git fetch --no-tags origin "${{ github.base_ref }}"
-            changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'infrastructure/*/Chart.lock')
+            changed=$(git diff --name-only --diff-filter=d "origin/${{ github.base_ref }}...HEAD" -- 'infrastructure/*/Chart.lock')
           else
             changed=$(ls infrastructure/*/Chart.lock)
           fi
